@@ -1,0 +1,33 @@
+/* programma installato: resta solo il planner, più la barra del gestionale */
+header.site, footer.site, main > section:not(#planner), .wa-fab, #plannerBack, .planner-note b, #sendWa,
+.ck-banner, .quick-contact, .cta-contatto { display: none !important; }
+#planner.planner-page.open { top: 46px !important; height: calc(100vh - 46px) !important; transform: translateZ(0); }
+#planner .planner-app { height: 100% !important; }
+#mjBar { position: fixed; inset: 0 0 auto 0; height: 46px; z-index: 100000; display: flex; gap: 4px; align-items: center; padding: 0 12px; background: #9C1D24; font: 600 14px Manrope, sans-serif; }
+#mjBar b { color: #FBFAF7; margin-right: 18px; font-family: Fraunces, serif; font-size: 18px; }
+#mjBar button { border: 0; border-radius: 8px; padding: 7px 14px; background: transparent; color: #FBFAF7; font: inherit; cursor: pointer; }
+#mjBar button.on { background: #FBFAF7; color: #9C1D24; }
+#mjView { position: fixed; inset: 46px 0 0 0; z-index: 99999; overflow: auto; background: #FBFAF7; color: #222; padding: 24px; font: 14px Manrope, sans-serif; display: none; }
+#mjView.open { display: block; }
+#mjView h2 { font-family: Fraunces, serif; margin: 0 0 14px; }
+#mjView h3 { margin: 26px 0 8px; }
+#mjView .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+#mjView label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #555; }
+#mjView input, #mjView select, #mjView textarea { font: 14px Manrope, sans-serif; padding: 7px 9px; border: 1px solid #ccc; border-radius: 7px; background: #fff; color: #222; }
+#mjView input[type=number] { width: 100px; }
+#mjView button { padding: 8px 13px; border: 1px solid #9C1D24; border-radius: 8px; background: #fff; color: #9C1D24; font-weight: 600; cursor: pointer; }
+#mjView button.main { background: #9C1D24; color: #fff; }
+#mjView table { width: 100%; border-collapse: collapse; background: #fff; }
+#mjView th, #mjView td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e5e0d8; }
+#mjView td input { width: 100%; box-sizing: border-box; }
+#mjPrint { display: none; }
+/* stampa del preventivo (il sito ha già la sua stampa dell'elenco arredi: la classe le tiene separate) */
+@media print {
+  html body.mj-quote > *:not(#mjPrint) { display: none !important; }
+  html body.mj-quote { background: #fff !important; overflow: visible !important; height: auto !important; }
+  html body.mj-quote > #mjPrint, body.mj-quote #mjPrint * { visibility: visible !important; }
+  html body.mj-quote > #mjPrint { display: block !important; position: static !important; color: #000; font: 12px Manrope, sans-serif; }
+  #mjPrint table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  #mjPrint th, #mjPrint td { border-bottom: 1px solid #999; padding: 6px; text-align: left; }
+  #mjPrint .n { text-align: right; }
+}
