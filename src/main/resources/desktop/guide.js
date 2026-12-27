@@ -155,7 +155,7 @@
       <h3>Salvataggio</h3><div class="row">${chk('autosave', 'Salvataggio automatico del lavoro')}${sel('every', 'Ogni', [[5, '5 secondi'], [10, '10 secondi'], [30, '30 secondi'], [60, '1 minuto']])}${chk('reopen', 'All’avvio riapri l’ultimo lavoro')}</div>
       <div class="row"><button id="mjDefaults">Ripristina preferenze predefinite</button></div>
       <h3>Tasti rapidi</h3><table>${KEYS.map(k => `<tr><td><b>${k[0]}</b></td><td>${k[1]}</td></tr>`).join('')}</table>
-      <h3>Informazioni</h3><p>Majora Planner 1.2.0 · I dati restano su questo dispositivo.</p>`;
+      <h3>Informazioni</h3><p>Majora Planner 1.3.0 · I dati restano su questo dispositivo.</p>`;
     view.append(box);
     const apply = () => { studio.applyPrefs(); savePrefs(); schedule(); };
     box.querySelectorAll('[data-pref]').forEach(i => i.onchange = () => {
@@ -165,7 +165,7 @@
       apply();
     });
     box.querySelectorAll('[data-kind]').forEach(i => i.onchange = () => { prefs.kinds[i.dataset.kind] = i.checked; apply(); });
-    $('#mjDefaults').onclick = () => { if (!confirm('Tornare alle preferenze predefinite?')) return; Object.assign(prefs, JSON.parse(JSON.stringify(window.mjPrefsDefault)), { seen: true }); apply(); desk.pages.impostazioni(); };
+    $('#mjDefaults').onclick = () => { if (!confirm('Tornare alle preferenze predefinite?')) return; Object.assign(prefs, JSON.parse(JSON.stringify(window.mjPrefsDefault)), { seen: true, mode: prefs.mode, pin: prefs.pin }); apply(); desk.pages.impostazioni(); };
   }
 
   // ---------- salvataggio automatico e Ctrl+S ----------
@@ -185,10 +185,11 @@
   let soon = null;
   ['pointerup', 'keyup', 'change'].forEach(n => window.addEventListener(n, () => { if (lastSaved === null) return; clearTimeout(soon); soon = setTimeout(autosave, 800); }, true));
   window.addEventListener('keydown', async e => {
-    if (e.key === 'F1') { e.preventDefault(); showHelp(); return; }
+    if (e.key === 'F1') { e.preventDefault(); prefs.mode === 'basic' ? window.mjBasicHelp() : showHelp(); return; }
     if (e.key === 'Escape' && help.classList.contains('open')) { help.classList.remove('open'); e.stopImmediatePropagation(); return; }
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
     e.preventDefault(); e.stopImmediatePropagation();
+    if (prefs.mode === 'basic') return;
     const p = desk.projects.find(x => x.id === desk.current);
     if (!p) { $('#mjBar [data-t=clienti]').click(); return alert('Scrivi il nome del cliente e premi “Salva come nuovo progetto”.'); }
     Object.assign(p, { data: projectData(), updated: new Date().toISOString() });
@@ -203,7 +204,7 @@
     }
     lastSaved = snapshotData();
     schedule();
-    if (!prefs.seen) { prefs.seen = true; savePrefs(); showHelp(true); }
+    window.mjWelcome = () => { if (!prefs.seen) { prefs.seen = true; savePrefs(); showHelp(true); } };
     document.documentElement.dataset.mjGuide = '1';
   })();
   };

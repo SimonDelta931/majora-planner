@@ -23,6 +23,12 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - Salvataggio automatico, ripresa dell'ultimo lavoro, Ctrl+S
 - Finestra di selezione e riquadro proprietà
 
+## Due versioni nella stessa app
+- **Semplice** (clienti): Stanza, Mobili, Colori, 3D, PDF e richiesta di preventivo su WhatsApp.
+- **Avanzata** (negozio): tutti gli strumenti, archivio, preventivi, catalogo. Si può proteggere con un PIN (Impostazioni).
+
+Al primo avvio si sceglie la versione; si cambia dal pulsante nella barra in alto.
+
 ## Telefono e tablet
 - App Android: `python3 mobile/build_www.py && gradle -p android assembleDebug` (in automatico: Actions → "App Android Majora Planner" → `MajoraPlanner-Android`). Sul telefono: apri l'APK e consenti l'installazione da origini sconosciute.
 - Un dito disegna, due dita spostano e ingrandiscono. I file esportati finiscono in Download.

@@ -333,6 +333,14 @@
     if (!ev.target.closest('#plannerStage, #plannerCanvasWrap, #mjCad')) return;
     if (ev.button === 1 || ev.button === 2) { drag = { pan: true, from: P(ev.clientX, ev.clientY) }; ev.preventDefault(); ev.stopPropagation(); return; }
     const raw = toCm(ev), t = TOOLS[tool];
+    if (prefs.mode === 'basic') { // versione semplice: sui mobili agisce il planner, sul vuoto si sposta la tavola
+      if ([$('#room'), stage, wrap].includes(ev.target) && !boxes().some(b => inside(raw, b.pts))) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (state.selected != null) { state.selected = null; renderItems(); }
+        drag = { pan: true, from: P(ev.clientX, ev.clientY) };
+      }
+      return;
+    }
     mark = { pts: pts.length, first, id: cad().nextId };
     if (tool === 'select') {
       const e = pick(raw);
@@ -645,6 +653,7 @@
     if (typing || state.view !== '2d') return;
     const ctrl = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
     if (ctrl) {
+      if (prefs.mode === 'basic' && !['z', 'y'].includes(k)) return;
       if (k === 'z') { ev.preventDefault(); ev.shiftKey ? redo2D() : undo2D(); refresh(); }
       else if (k === 'y') { ev.preventDefault(); redo2D(); refresh(); }
       else if (k === 'a') { ev.preventDefault(); cad().ents.filter(editable).forEach(e => sel.add(e.id)); refresh(); }

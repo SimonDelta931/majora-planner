@@ -2,6 +2,7 @@
 (function () {
   const native = window.MjAndroid; // presente solo nell'app Android
   document.body.classList.add('mj-touch');
+  const realOpen = window.open.bind(window);
 
   // ---------- archivio ----------
   const read = n => (native ? native.read(n) : localStorage.getItem('mj.db.' + n)) || 'null';
@@ -23,7 +24,7 @@
       const blob = o.body instanceof Blob ? o.body : new Blob([o.body]);
       if (native) native.save(name, await base64(blob));
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.setAttribute('download', name); document.body.append(a); a.dispatchEvent(new MouseEvent('click')); a.remove(); }
-    } else if (path === 'open') native ? native.open(String(o.body)) : location.assign(String(o.body));
+    } else if (path === 'open') native ? native.open(String(o.body)) : realOpen(String(o.body), '_blank', 'noopener');
     return reply('{}');
   };
   if (native) window.print = () => native.print();

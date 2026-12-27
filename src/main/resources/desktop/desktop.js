@@ -254,7 +254,7 @@
   window.mjDesk = { settings, projects, pages, put, get, go, get current() { return openProject; }, set current(v) { openProject = v; } };
   // preferenze del programma (le usa lo studio, le modifica la pagina Impostazioni)
   window.mjPrefsDefault = { unit: 'cm', theme: 'dark', uiScale: 1, lineWidth: 1.6, crosshair: true, step: 0, textHeight: 12, ratio: 50, ortho: false, osnap: true,
-    kinds: { fine: true, medio: true, centro: true, quadrante: true, intersezione: true }, autosave: true, every: 10, reopen: true, tips: true, seen: false };
+    mode: '', pin: '', kinds: { fine: true, medio: true, centro: true, quadrante: true, intersezione: true }, autosave: true, every: 10, reopen: true, tips: true, seen: false };
   const ui = settings.ui || {};
   window.mjPrefs = settings.ui = Object.assign({}, window.mjPrefsDefault, ui, { kinds: Object.assign({}, window.mjPrefsDefault.kinds, ui.kinds) });
   openPlannerPage();

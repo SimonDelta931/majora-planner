@@ -95,8 +95,8 @@ public final class AppServer {
         if (body == null) { send(x, 404, "text/plain", new byte[0]); return; }
         if (rel.equals("index.html")) {
             String html = new String(body, StandardCharsets.UTF_8)
-                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n</head>")
-                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n</body>");
+                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n<link rel=\"stylesheet\" href=\"/desktop/basic.css\">\n</head>")
+                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/basic.js\"></script>\n</body>");
             body = html.getBytes(StandardCharsets.UTF_8);
         }
         String ext = rel.substring(rel.lastIndexOf('.') + 1);
