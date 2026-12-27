@@ -1,0 +1,74 @@
+/* Studio: tela a tutto schermo, pannelli scuri in sovraimpressione */
+body.mj-studio { --bg: rgba(24,26,30,.93); --line: rgba(255,255,255,.09); --tx: #e9eaec; --soft: #9aa0a8; --ac: #b3232b; }
+body.mj-studio #planner.planner-page.open { top: 0 !important; height: 100vh !important; padding: 0 !important; overflow: hidden !important; transform: none !important; background: #dfe1e4 !important; }
+body.mj-studio #planner .planner-page-topbar, body.mj-studio #planner .section-head, body.mj-studio #roundTools, body.mj-studio #panelToggle, body.mj-studio #fitRoomPill,
+body.mj-studio #mobileBar, body.mj-studio #pricePill, body.mj-studio .ruler, body.mj-studio .planner-bottom-bar, body.mj-studio .planner-hint, body.mj-studio .wa-fab { display: none !important; }
+body.mj-studio #planner .wrap, body.mj-studio #planner .planner-app { position: static !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; }
+body.mj-studio #plannerCanvasWrap { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border: 0 !important; border-radius: 0 !important; background: radial-gradient(circle, #b9bdc3 1px, transparent 1.4px) 0 0 / 22px 22px, #e6e8eb !important; }
+body.mj-studio #plannerStage { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 135px 190px 165px !important; box-sizing: border-box; overflow: visible !important; display: flex !important; align-items: center; justify-content: center; }
+body.mj-studio #room:not(.room-3d) { position: relative !important; flex: none; margin: 0 !important; left: var(--px, 0px); top: var(--py, 0px); }
+body.mj-studio.mj-3d #plannerStage { padding: 0 !important; display: block !important; }
+body.mj-studio #room.room-3d { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; }
+body.mj-studio #view3dControls { display: none !important; }
+body.mj-studio.mj-3d.mj-scene #view3dControls { display: flex !important; position: fixed !important; left: 50% !important; right: auto !important; bottom: 64px !important; top: auto !important; translate: -50% 0; z-index: 100001; }
+body.mj-studio .room-tabs { position: fixed !important; top: 62px !important; left: 50% !important; translate: -50% 0; z-index: 100000; max-width: 50vw !important; }
+body.mj-studio #selectionEditor { position: fixed !important; right: 14px !important; left: auto !important; bottom: 66px !important; top: auto !important; z-index: 100000; }
+body.mj-studio.mj-drawing #plannerStage { cursor: crosshair; }
+#mjCad { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99990; pointer-events: none; font-family: Manrope, sans-serif; }
+#mjCad .dim, #mjCad .live { font-size: 12px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+#mjCad .dim { text-anchor: middle; }
+#mjCad .live { fill: #111; }
+#mjCad .cross { stroke: rgba(30,30,30,.35); stroke-width: 1; fill: none; }
+#mjCad .osnap { fill: none; stroke: #e8590c; stroke-width: 2; }
+
+/* barra principale */
+body.mj-studio #mjBar { inset: 10px auto auto 50%; translate: -50% 0; height: 42px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+body.mj-studio #mjBar img { width: 28px; height: 28px; border-radius: 7px; margin-right: 8px; }
+body.mj-studio #mjBar b { font-size: 15px; margin-right: 10px; }
+body.mj-studio #mjBar button { padding: 6px 11px; font-size: 13px; }
+body.mj-studio #mjBar button.on { background: var(--ac); color: #fff; }
+body.mj-studio #mjView { inset: 0; padding-top: 70px; background: #f4f4f2; }
+body.mj-studio #mjView button { border-radius: 10px; }
+body.mj-studio #mjView input, body.mj-studio #mjView select { border-radius: 10px; }
+body.mj-studio #mjView table { border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+
+.mj-ui { position: fixed; z-index: 100000; background: var(--bg); color: var(--tx); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); font: 500 13px Manrope, sans-serif; }
+.mj-ui button { border: 0; background: transparent; color: var(--tx); font: inherit; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.mj-ui button:hover { background: rgba(255,255,255,.09); }
+.mj-ui button.on { background: var(--ac); color: #fff; }
+.mj-ui h6 { margin: 8px 8px 4px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); }
+.mj-ui input, .mj-ui select { background: #101114; color: var(--tx); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; }
+.mj-away .mj-ui, .mj-away #mjCad, .mj-away .room-tabs, .mj-away #selectionEditor { display: none !important; }
+#mjViews { right: 10px; top: 10px; display: flex; padding: 4px; }
+#mjSide { right: 10px; top: 62px; display: flex; flex-direction: column; padding: 5px; width: 118px; }
+#mjSide button { text-align: left; }
+#mj3d { display: none; left: 10px; top: 10px; width: 150px; padding: 6px; flex-direction: column; }
+#mj3d input { width: 128px; margin: 0 8px; padding: 0; }
+.mj-3d #mj3d { display: flex; }
+.mj-3d #mjRail, .mj-3d #mjBottom { display: none; }
+#mjBottom { left: 170px; right: 10px; bottom: 10px; padding: 6px 8px; }
+#mjBottom .line { display: flex; gap: 6px; align-items: center; }
+#mjCmd { flex: 1; font-family: monospace !important; }
+#mjXY { min-width: 170px; text-align: right; font-family: monospace; color: var(--soft); white-space: pre; }
+#mjHint { color: var(--soft); font-size: 12px; margin: 0 4px 5px; }
+#mjOpts { display: none; gap: 10px; margin: 0 0 7px; flex-wrap: wrap; align-items: end; }
+#mjOpts label { display: flex; gap: 6px; align-items: center; color: var(--soft); }
+#mjOpts button { background: var(--ac); }
+#mjPanel { display: none; right: 136px; top: 62px; width: 270px; max-height: 70vh; overflow: auto; padding: 10px; }
+#mjPanel h4 { margin: 0 0 8px; }
+#mjPanel > button { display: block; width: 100%; text-align: left; border: 1px solid var(--line); margin-bottom: 6px; }
+#mjPanel .layer { display: flex; gap: 7px; align-items: center; margin-bottom: 6px; }
+#mjPanel .layer span { flex: 1; }
+#mjPanel input[type=color] { width: 28px; height: 24px; padding: 0; }
+body.mj-studio #planner .planner-sidebar { display: none !important; }
+body.mj-studio #planner .planner-app.mj-drawer .planner-sidebar { display: block !important; position: fixed !important; z-index: 100000; right: 136px !important; left: auto !important; top: 62px !important; bottom: 66px !important; width: 360px !important; height: auto !important; max-height: none !important; overflow: auto !important; transform: none !important; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+body.mj-studio #planner .planner-sidebar .sidebar-tabs, body.mj-studio #planner .planner-sidebar .panel-intro, body.mj-studio #planner .planner-sidebar .panel-back,
+body.mj-studio #planner .planner-sidebar .view-switch { display: none !important; }
+body.mj-studio #planner .planner-app.mj-drawer .planner-sidebar .tab-panel.active { display: block !important; visibility: visible !important; opacity: 1 !important; transform: none !important; max-height: none !important; }
+/* barra strumenti su due colonne: tutti visibili senza scorrere */
+#mjRail { left: 10px; top: 10px; bottom: 10px; width: 150px; overflow: auto; padding: 4px; scrollbar-width: thin; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; align-content: start; }
+#mjRail h6 { grid-column: 1 / -1; margin: 5px 6px 1px; }
+#mjRail button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 2px; height: 41px; }
+#mjRail i { font-style: normal; font-size: 15px; line-height: 18px; }
+#mjRail span { font-size: 10px; line-height: 11px; text-align: center; flex: none; }
+#mjRail kbd { display: none; }

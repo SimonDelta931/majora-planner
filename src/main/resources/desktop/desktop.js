@@ -52,7 +52,7 @@
   const view = document.createElement('div'); view.id = 'mjView';
   const sheet = document.createElement('div'); sheet.id = 'mjPrint';
   const tabs = [['planner', 'Planner'], ['clienti', 'Clienti e progetti'], ['preventivo', 'Preventivo'], ['catalogo', 'Catalogo'], ['impostazioni', 'Impostazioni']];
-  bar.innerHTML = '<b>Majora Planner</b>' + tabs.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('');
+  bar.innerHTML = '<img src="/desktop/logo.png" alt=""><b>Majora Planner</b>' + tabs.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('');
   document.body.append(bar, view, sheet);
   const pages = {};
   let tab = 'planner';

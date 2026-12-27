@@ -3,12 +3,14 @@ package it.majora.planner;
 import java.awt.BorderLayout;
 import java.awt.Desktop;
 import java.awt.FileDialog;
+import java.awt.GraphicsDevice;
 import java.io.File;
 import java.io.IOException;
 import java.net.BindException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -44,7 +46,9 @@ public final class Main {
 
     private static void start() throws Exception {
         Path data = Store.defaultDir();
-        String url = new AppServer(new Store(data), null, Main::saveFile, Main::openExternal).start(AppServer.PORT);
+        AppServer server = new AppServer(new Store(data), null, Main::saveFile, Main::openExternal);
+        server.fullscreen = () -> SwingUtilities.invokeLater(Main::toggleFullscreen);
+        String url = server.start(AppServer.PORT);
 
         CefAppBuilder builder = new CefAppBuilder();
         // nell'installer Chromium è già nella cartella del programma ($APPDIR/jcef)
@@ -70,8 +74,19 @@ public final class Main {
                     System.exit(0);
                 }
             });
+            frame.setIconImage(new ImageIcon(Main.class.getResource("/desktop/logo.png")).getImage());
             frame.setVisible(true);
         });
+    }
+
+    private static void toggleFullscreen() {
+        GraphicsDevice screen = frame.getGraphicsConfiguration().getDevice();
+        boolean full = screen.getFullScreenWindow() == frame;
+        frame.dispose();
+        frame.setUndecorated(!full);
+        screen.setFullScreenWindow(full ? null : frame);
+        if (full) frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        frame.setVisible(true);
     }
 
     private static void saveFile(String name, byte[] bytes) {

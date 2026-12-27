@@ -31,6 +31,7 @@ public final class AppServer {
     private final BiConsumer<String, byte[]> saver;
     private final Consumer<URI> opener;
     private HttpServer http;
+    Runnable fullscreen = () -> { };
 
     public AppServer(Store store, Path webDir, BiConsumer<String, byte[]> saver, Consumer<URI> opener) {
         this.store = store;
@@ -71,6 +72,9 @@ public final class AppServer {
         } else if (cmd.equals("save") && method.equals("POST")) {
             saver.accept(Store.safeName(query(x, "name")), x.getRequestBody().readAllBytes());
             send(x, 200, "application/json", "{}".getBytes());
+        } else if (cmd.equals("fullscreen") && method.equals("POST")) {
+            fullscreen.run();
+            send(x, 200, "application/json", "{}".getBytes());
         } else if (cmd.equals("open") && method.equals("POST")) {
             URI u = URI.create(new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             if ("https".equals(u.getScheme()) || "http".equals(u.getScheme())) opener.accept(u);
@@ -91,8 +95,8 @@ public final class AppServer {
         if (body == null) { send(x, 404, "text/plain", new byte[0]); return; }
         if (rel.equals("index.html")) {
             String html = new String(body, StandardCharsets.UTF_8)
-                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n</head>")
-                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n</body>");
+                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n</head>")
+                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n</body>");
             body = html.getBytes(StandardCharsets.UTF_8);
         }
         String ext = rel.substring(rel.lastIndexOf('.') + 1);

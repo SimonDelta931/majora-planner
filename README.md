@@ -8,6 +8,15 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - Catalogo modificabile: prezzi, misure, nomi, nascondere pezzi, nuovi mobili (col disegno 3D di uno esistente), colori pareti
 - Copia di sicurezza e ripristino in un file
 
+## Studio (2D/3D a tutto schermo e strumenti CAD)
+- Disegno: linea, polilinea, rettangolo, cerchio, arco, ellisse, poligono, testo
+- Quote: lineare, raggio, angolo; area e perimetro
+- Modifica: sposta, copia, ruota, scala, specchia, offset, taglia, estendi, raccordo, smusso, serie, unisci, esplodi
+- Riga di comando con sigle tipo AutoCAD (L, REC, TR...), coordinate `x,y`, `@dx,dy`, `@lunghezza<angolo`
+- Orto (F8), snap agli oggetti (F3), griglia (F7), livelli, DXF in/out, pianta in scala
+- 3D: viste standard, ombreggiato / spigoli / filo, sezione
+- F11 schermo intero
+
 ## Creare gli installer
 - Su GitHub: scheda **Actions** → *Installer Majora Planner* → l'esecuzione → **Artifacts** (Windows, Mac, Linux).
 - Sul proprio computer: `bash package.sh` (crea solo l'installer di quel sistema).
