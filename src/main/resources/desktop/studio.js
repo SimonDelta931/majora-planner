@@ -586,6 +586,7 @@
   }
   function view(v) {
     if (v === '3d') { setTool('select'); $('#view3d').click(); } else $('#view2d').click();
+    if (v === '2d') setTimeout(() => { if (state.view === '2d') { layoutRoom(); renderItems(); refresh(); } }, 80); // rimette a posto le quote della stanza
     document.body.classList.toggle('mj-3d', state.view === '3d');
     viewSeg.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
     bar3d.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode3d));

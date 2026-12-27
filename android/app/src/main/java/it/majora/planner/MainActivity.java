@@ -35,7 +35,7 @@ import java.util.Set;
 /** Il planner dentro una WebView: le pagine stanno nell'app, quindi funziona senza internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "app.majora.invalid";
-    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza");
+    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza", "collegamento", "coda");
     private static final Map<String, String> TYPES = Map.of(
             "html", "text/html", "js", "text/javascript", "css", "text/css", "webp", "image/webp", "png", "image/png",
             "jpg", "image/jpeg", "svg", "image/svg+xml", "woff2", "font/woff2", "json", "application/json");

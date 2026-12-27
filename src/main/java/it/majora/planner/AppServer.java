@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 public final class AppServer {
     /* Porta fissa: il planner tiene preferiti e "Salva" nel browser, legati all'indirizzo. */
     static final int PORT = 47615;
-    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza");
+    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza", "collegamento", "coda");
     private static final Map<String, String> TYPES = Map.of(
             "html", "text/html; charset=utf-8", "js", "text/javascript; charset=utf-8",
             "css", "text/css; charset=utf-8", "webp", "image/webp", "png", "image/png",
@@ -96,7 +96,7 @@ public final class AppServer {
         if (rel.equals("index.html")) {
             String html = new String(body, StandardCharsets.UTF_8)
                     .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n<link rel=\"stylesheet\" href=\"/desktop/basic.css\">\n</head>")
-                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/basic.js\"></script>\n</body>");
+                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/basic.js\"></script>\n<script src=\"/desktop/config.js\"></script>\n<script src=\"/desktop/sync.js\"></script>\n</body>");
             body = html.getBytes(StandardCharsets.UTF_8);
         }
         String ext = rel.substring(rel.lastIndexOf('.') + 1);

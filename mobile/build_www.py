@@ -17,7 +17,7 @@ shutil.copy(root / "packaging/majora.png", out / "icon.png")
 head = "".join(f'<link rel="stylesheet" href="desktop/{n}.css">\n' for n in ("desktop", "studio", "guide", "basic", "mobile"))
 head += ('<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icon.png">\n'
          '<meta name="apple-mobile-web-app-capable" content="yes">\n')
-body = "".join(f'<script src="desktop/{n}.js"></script>\n' for n in ("mobile", "desktop", "studio", "guide", "basic"))
+body = "".join(f'<script src="desktop/{n}.js"></script>\n' for n in ("mobile", "desktop", "studio", "guide", "basic", "config", "sync"))
 body += "<script>if ('serviceWorker' in navigator && !window.MjAndroid) navigator.serviceWorker.register('sw.js').catch(() => {});</script>\n"
 page = (out / "index.html").read_text(encoding="utf-8")
 assert "</head>" in page and "</body>" in page
@@ -31,7 +31,7 @@ i = page.rindex("</body>")
     "icons": [{"src": "icon.png", "sizes": "256x256", "type": "image/png"}]}), encoding="utf-8")
 files = ["./"] + sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 (out / "sw.js").write_text(
-    "const C = 'majora-1.3.0', F = " + json.dumps(files) + ";\n"
+    "const C = 'majora-1.4.0', F = " + json.dumps(files) + ";\n"
     "self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F))));\n"
     "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n))))));\n"
     "self.addEventListener('fetch', e => e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))));\n",

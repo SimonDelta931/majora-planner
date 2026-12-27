@@ -66,6 +66,7 @@
       if (!rooms.length) return dialog('<h2>Preventivo</h2><p>Aggiungi prima qualche mobile alla stanza, con il pulsante <b>Mobili</b>.</p>');
       const card = dialog(`<h2>Chiedi un preventivo</h2>${rooms.map(r => `<h4>${esc(r.title)}</h4><p>${r.lines.map(esc).join('<br>')}</p>`).join('')}
         <label>Il tuo nome<input id="qName" autocomplete="name"></label><label>Note (facoltative)<input id="qNote"></label>
+        ${window.mjSync && window.mjSync.leadsOn() ? '<p class="hint">Inviando, nome, note ed elenco dei mobili vengono registrati anche dal negozio.</p>' : ''}
         <button id="qSend" class="main">Invia su WhatsApp</button><button id="qPdf">Salva il progetto in PDF</button>
         <p class="hint">Si apre WhatsApp con il messaggio pronto per ${esc(desk.settings.shop)}: lo controlli e lo invii tu. Se vuoi, allega il PDF.</p>`);
       card.querySelector('#qPdf').onclick = () => $('#panelPdf').click();
@@ -74,6 +75,7 @@
         let phone = String(desk.settings.phone).replace(/\D/g, '').replace(/^00/, '');
         if (phone.length <= 10) phone = '39' + phone;
         const text = [`Buongiorno, vorrei un preventivo${name ? ' (sono ' + name + ')' : ''}.`, ...rooms.flatMap(r => ['', r.title, ...r.lines]), note ? '\nNote: ' + note : ''].join('\n').trim();
+        if (window.mjSync) window.mjSync.lead({ name, note, rooms });
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`);
       };
     }
@@ -126,8 +128,7 @@
       box.querySelector('input').onchange = e => { prefs.pin = e.target.value.trim(); save(); };
     };
 
-    const back = window.mjBack;
-    if (back) window.mjBack = () => { if (modal.classList.contains('open') && modal.dataset.closable) { close(); return true; } const r = back(); sync(); return r; };
+    window.mjBack = () => { if (modal.classList.contains('open') && modal.dataset.closable) { close(); return true; } return false; };
     window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal.classList.contains('open') && modal.dataset.closable) close(); setTimeout(sync); } });
 
     if (prefs.mode) setMode(prefs.mode);

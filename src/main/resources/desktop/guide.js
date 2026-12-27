@@ -52,7 +52,7 @@
     impostazioni: ['Impostazioni', ['I dati del negozio compaiono sui preventivi.', 'Le preferenze del programma valgono subito.', 'Esporta ogni tanto una copia di sicurezza su una chiavetta.']]
   };
   const touch = document.body.classList.contains('mj-touch');
-  if (touch) SECTION.planner = ['Il disegno', ['Un dito disegna, seleziona e trascina i mobili. Due dita spostano e ingrandiscono.', 'Scegli uno strumento nella fila in basso: ✓ termina il comando, ✕ lo annulla.', 'Per una misura esatta scrivila nel campo in basso e premi Invio sulla tastiera.']];
+  if (touch) SECTION.planner = ['Il disegno', ['Un dito disegna, seleziona e trascina i mobili. Due dita spostano e ingrandiscono.', '“Strumenti” apre il disegno tecnico; durante un comando compaiono ✓ Fine e ✕ Annulla.', '“Misure” apre il campo dove scrivere un valore esatto. Il tasto ☰ in alto porta a pagine e opzioni.']];
   // consigli per ogni categoria di mobili (misure indicative di passaggio e uso)
   const CATEGORY = {
     'Tutti': 'Parti dai mobili grandi (cucina, letto, armadio), poi aggiungi il resto lasciando almeno 70 cm per passare.',
@@ -155,7 +155,7 @@
       <h3>Salvataggio</h3><div class="row">${chk('autosave', 'Salvataggio automatico del lavoro')}${sel('every', 'Ogni', [[5, '5 secondi'], [10, '10 secondi'], [30, '30 secondi'], [60, '1 minuto']])}${chk('reopen', 'All’avvio riapri l’ultimo lavoro')}</div>
       <div class="row"><button id="mjDefaults">Ripristina preferenze predefinite</button></div>
       <h3>Tasti rapidi</h3><table>${KEYS.map(k => `<tr><td><b>${k[0]}</b></td><td>${k[1]}</td></tr>`).join('')}</table>
-      <h3>Informazioni</h3><p>Majora Planner 1.3.0 · I dati restano su questo dispositivo.</p>`;
+      <h3>Informazioni</h3><p>Majora Planner 1.4.0 · I dati restano su questo dispositivo.</p>`;
     view.append(box);
     const apply = () => { studio.applyPrefs(); savePrefs(); schedule(); };
     box.querySelectorAll('[data-pref]').forEach(i => i.onchange = () => {

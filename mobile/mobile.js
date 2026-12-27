@@ -52,23 +52,76 @@
   }, true);
   ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (fingers.delete(e.pointerId) && pinching) stop(e); }, true));
 
-  // ---------- Fine e Annulla al posto di Invio ed Esc ----------
-  const add = () => {
-    const line = document.querySelector('#mjBottom .line');
-    if (!line) return setTimeout(add, 100);
-    const btn = (id, text, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = text; b.onclick = fn; line.append(b); };
-    btn('mjDone', '✓ Fine', () => window.mjStudio.command(''));
-    btn('mjStop', '✕ Annulla', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-    document.getElementById('mjCmd').placeholder = 'Comando o misura';
-  };
-  add();
-  // tasto indietro di Android: chiude ciò che è aperto; false = esci dall'app
-  window.mjBack = () => {
-    const help = document.querySelector('#mjHelp.open');
-    if (help) { help.classList.remove('open'); return true; }
-    if (document.querySelector('#mjView.open')) { document.querySelector('#mjBar [data-t=planner]').click(); return true; }
-    const drawer = document.querySelector('#mjSide button.on');
-    if (drawer) { drawer.click(); return true; }
-    return false;
-  };
+  // ---------- menu a comparsa per il telefono ----------
+  const $ = s => document.querySelector(s);
+  const SHEETS = ['mj-tools', 'mj-add', 'mj-cams', 'mj-menu'];
+  const closeSheets = () => { const was = SHEETS.some(c => document.body.classList.contains(c)); document.body.classList.remove(...SHEETS); return was; };
+  const toggle = c => { const open = !document.body.classList.contains(c); closeSheets(); document.body.classList.toggle(c, open); };
+  const make = (tag, id, html, cls) => { const e = document.createElement(tag); e.id = id; e.innerHTML = html || ''; if (cls) e.className = cls; document.body.append(e); return e; };
+  const narrow = matchMedia('(max-width: 820px), (max-height: 500px)');
+  function setup() {
+    if (!document.documentElement.dataset.mjSync) return setTimeout(setup, 100);
+    const studio = window.mjStudio, shade = make('div', 'mjShade'), sheet = make('div', 'mjSheet', '', 'mj-ui');
+    const dock = make('nav', 'mjDock', '<button data-d="tools"><i>✏</i>Strumenti</button><button data-d="add"><i>＋</i>Arredi e altro</button><button data-d="measure"><i>⌨</i>Misure</button><button data-d="views"><i>◫</i>Viste</button>');
+    const tool = make('div', 'mjTool', '<span></span><button id="mjDone">✓ Fine</button><button id="mjStop">✕ Annulla</button>', 'mj-ui');
+    const closer = make('button', 'mjDrawerClose', '✓ Fatto');
+    const menu = document.createElement('button'); menu.id = 'mjMenu'; menu.textContent = '☰'; menu.setAttribute('aria-label', 'Menu'); $('#mjBar').append(menu);
+    $('#mjCmd').placeholder = 'Comando o misura';
+
+    // il menu riusa i pulsanti veri, che sul telefono restano nascosti
+    function fillMenu() {
+      const basic = window.mjPrefs.mode === 'basic', items = [];
+      const add = (text, run, main) => items.push({ text, run, main });
+      const click = sel => () => $(sel).click();
+      add('Disegno', click('#mjBar [data-t=planner]'));
+      if (!basic) [['clienti', 'Clienti e progetti'], ['preventivo', 'Preventivo'], ['catalogo', 'Catalogo'], ['impostazioni', 'Impostazioni']].forEach(([k, n]) => add(n, click(`#mjBar [data-t=${k}]`)));
+      add(document.body.classList.contains('mj-rooms') ? 'Nascondi ambienti' : 'Ambienti', () => { click('#mjBar [data-t=planner]')(); document.body.classList.toggle('mj-rooms'); });
+      if (basic) { add('Salva in PDF', click('#mjBasicExtra [data-b=pdf]')); add('Ricomincia', click('#mjBasicExtra [data-b=new]')); }
+      add('Aiuto', () => basic ? window.mjBasicHelp() : window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' })));
+      add(basic ? 'Versione avanzata' : 'Versione semplice', click('#mjMode'), true);
+      sheet.innerHTML = '';
+      items.forEach(x => { const b = document.createElement('button'); b.textContent = x.text; if (x.main) b.className = 'main'; b.onclick = () => { closeSheets(); x.run(); }; sheet.append(b); });
+    }
+    menu.onclick = () => { fillMenu(); toggle('mj-menu'); };
+    shade.onclick = closeSheets;
+    dock.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const d = b.dataset.d;
+      if (d === 'measure') { closeSheets(); b.classList.toggle('on', document.body.classList.toggle('mj-measure')); }
+      else toggle({ tools: 'mj-tools', add: 'mj-add', views: 'mj-cams' }[d]);
+    };
+    $('#mjRail').addEventListener('click', e => { if (e.target.closest('button')) closeSheets(); });
+    $('#mjSide').addEventListener('click', e => { if (e.target.closest('button')) closeSheets(); });
+    $('#mj3d').addEventListener('click', e => { if (e.target.closest('button')) closeSheets(); });
+    tool.querySelector('#mjDone').onclick = () => studio.command('');
+    tool.querySelector('#mjStop').onclick = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    closer.onclick = () => { const b = $('#mjSide button.on'); if (b) b.click(); };
+
+    const sync = () => {
+      const on = $('#mjRail button.on'), name = on && on.dataset.tool;
+      document.body.classList.toggle('mj-drawing', !!name && name !== 'select');
+      tool.querySelector('span').textContent = name ? studio.TOOLS[name].name : '';
+      document.body.classList.toggle('mj-panel', $('#mjPanel').style.display === 'block');
+    };
+    new MutationObserver(sync).observe($('#mjRail'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(sync).observe($('#mjPanel'), { attributes: true, attributeFilter: ['style'] });
+    const layout = () => { closeSheets(); document.body.classList.toggle('mj-compact', narrow.matches); layoutRoom(); renderItems(); studio.applyPrefs(); sync(); };
+    narrow.addEventListener('change', layout);
+    window.addEventListener('resize', () => setTimeout(layout, 250));
+    // tasto indietro di Android: chiude ciò che è aperto; false = esci dall'app
+    const inner = window.mjBack;
+    window.mjBack = () => {
+      if (closeSheets()) return true;
+      if ($('#mjModal.open') && inner) return inner();
+      const help = $('#mjHelp.open');
+      if (help) { help.classList.remove('open'); return true; }
+      if ($('#mjView.open')) { $('#mjBar [data-t=planner]').click(); return true; }
+      const drawer = $('#mjSide button.on');
+      if (drawer) { drawer.click(); return true; }
+      return false;
+    };
+    layout();
+    document.documentElement.dataset.mjPhone = '1';
+  }
+  setup();
 })();
