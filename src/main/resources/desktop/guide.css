@@ -1,0 +1,42 @@
+.mj-info { margin: 0 0 12px; border: 1px solid rgba(127,127,127,.3); border-radius: 10px; padding: 7px 10px; font: 500 12.5px/1.5 Manrope, sans-serif; }
+.mj-info summary { cursor: pointer; font-weight: 700; }
+.mj-info ul { margin: 6px 0 2px; padding-left: 18px; }
+.mj-cat { font: 500 12.5px/1.5 Manrope, sans-serif; margin: 0 0 12px; padding: 8px 10px; border-radius: 10px; background: rgba(179,35,43,.2); color: inherit; }
+.planner-sidebar .mj-info, .planner-sidebar .mj-cat { color: #e9eaec; margin-inline: 12px; }
+#mjView .mj-info { background: #fff; max-width: 900px; }
+#mjView label.chk { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; color: #222; }
+#mjView label.chk input { width: auto; }
+#mjViewHelp { right: 10px; top: 320px; width: 118px; padding: 4px; }
+#mjViewHelp .mj-info { margin: 0; border: 0; padding: 4px 6px; font-size: 11.5px; }
+#mjViewHelp:has(details[open]) { width: 270px; max-height: calc(100vh - 420px); overflow: auto; }
+#mjTip { display: none; position: fixed; z-index: 100005; width: 260px; padding: 9px 11px; border-radius: 10px; background: #111216; color: #eee; font: 500 12.5px/1.45 Manrope, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.35); pointer-events: none; }
+#mjTip kbd { font: 600 11px monospace; color: #ff9aa0; }
+#mjHelp { display: none; position: fixed; inset: 0; z-index: 100010; background: rgba(10,10,12,.55); }
+#mjHelp.open { display: grid; place-items: center; }
+#mjHelp .card { position: relative; width: min(620px, 92vw); max-height: 80vh; overflow: auto; padding: 22px 26px; border-radius: 16px; background: #fbfaf7; color: #222; font: 500 14px/1.55 Manrope, sans-serif; }
+#mjHelp h2 { margin: 0 0 12px; font-family: Fraunces, serif; }
+#mjHelp h4 { margin: 14px 0 2px; }
+#mjHelp p { margin: 4px 0; }
+#mjHelp input { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; border: 1px solid #bbb; font: inherit; }
+#mjHelp .x { position: absolute; right: 12px; top: 10px; border: 0; background: none; font-size: 22px; cursor: pointer; }
+#mjSaved { color: #9aa0a8; font-size: 11px; margin-left: 4px; }
+#mjSaved:empty { display: none; }
+/* proprietà dell'elemento selezionato */
+#mjProps { display: none; left: 170px; bottom: 112px; width: 230px; padding: 10px; }
+#mjProps h4 { margin: 0 0 8px; }
+#mjProps p { margin: 0 0 8px; color: var(--soft); }
+#mjProps label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+#mjProps input, #mjProps select { width: 120px; }
+#mjProps button { width: 100%; border: 1px solid var(--line); }
+#mjCad .selbox { fill: rgba(31,111,235,.12); stroke: #1f6feb; }
+#mjCad .selbox.crossing { fill: rgba(46,125,50,.12); stroke: #2e7d32; stroke-dasharray: 6 4; }
+/* tema chiaro e grandezza dei menù */
+body.mj-studio.mj-light { --bg: rgba(255,255,255,.95); --line: rgba(0,0,0,.1); --tx: #1d1f23; --soft: #6a707a; }
+body.mj-light .mj-ui button:hover { background: rgba(0,0,0,.07); }
+body.mj-light .mj-ui button.on { background: var(--ac); color: #fff; }
+body.mj-light .mj-ui input, body.mj-light .mj-ui select { background: #fff; }
+body.mj-light #mjBar b, body.mj-light #mjBar button { color: var(--tx); }
+body.mj-light #mjBar button.on { color: #fff; }
+body.mj-studio #mjSide, body.mj-studio #mjViews, body.mj-studio #mjProps, body.mj-studio #mjPanel, body.mj-studio #mjViewHelp, body.mj-studio #mjRail span, body.mj-studio #mjRail i { zoom: var(--ui, 1); }
+.mj-away #mjViewHelp { display: none !important; }
+body.mj-studio #mjBar { width: max-content; max-width: calc(100vw - 20px); white-space: nowrap; }

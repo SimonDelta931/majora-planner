@@ -6,6 +6,10 @@
   const stage = $('#plannerStage'), wrap = $('#plannerCanvasWrap'), app = $('.planner-app');
   const D = Math.PI / 180;
   const r1 = v => Math.round(v * 10) / 10;
+  const prefs = window.mjPrefs;
+  const UNIT = () => ({ mm: 10, cm: 1, m: .01 })[prefs.unit] || 1;
+  const fmt = cm => String(Math.round(cm * UNIT() * 1000) / 1000 === 0 ? 0 : +(cm * UNIT()).toFixed(prefs.unit === 'm' ? 3 : 1));
+  const withUnit = cm => fmt(cm) + ' ' + prefs.unit;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rw = () => +$('#roomW').value, rd = () => +$('#roomD').value;
   document.body.classList.add('mj-studio');
@@ -63,9 +67,9 @@
     const [a, b, c] = e.pts;
     if (e.t === 'dim') {
       const u = unit(sub(b, a)), n = P(-u.y, u.x), off = mul(n, dot(sub(c, a), n)), a2 = add(a, off), b2 = add(b, off);
-      return { lines: [[a, a2], [b, b2], [a2, b2]], at: mid(a2, b2), text: r1(dist(a, b)) + ' cm' };
+      return { lines: [[a, a2], [b, b2], [a2, b2]], at: mid(a2, b2), text: withUnit(dist(a, b)) };
     }
-    if (e.t === 'dimrad') return { lines: [[a, b]], at: mid(a, b), text: 'R ' + r1(dist(a, b)) };
+    if (e.t === 'dimrad') return { lines: [[a, b]], at: mid(a, b), text: 'R ' + withUnit(dist(a, b)) };
     // angolo: a = vertice, b e c = lati
     const r = Math.min(dist(a, b), dist(a, c)) * .6, u = unit(sub(b, a)), v = unit(sub(c, a));
     const th = Math.atan2(cross(u, v), dot(u, v)), pts = Array.from({ length: 25 }, (_, i) => rot(add(a, mul(u, r)), a, th * i / 24));
@@ -124,7 +128,7 @@
       const near = segs.filter(s => segDist(p, s) < 10 / scale);
       near.forEach((s, i) => near.slice(i + 1).forEach(t => { const m = meet(...s, ...t); if (m && m.t >= 0 && m.t <= 1 && m.u >= 0 && m.u <= 1) c.push([m.p, 'intersezione']); }));
       let best = 10 / scale;
-      c.forEach(([q, kind]) => { const d = dist(p, q); if (d < best) { best = d; snapMark = { p: q, kind }; } });
+      c.filter(x => prefs.kinds[x[1]]).forEach(([q, kind]) => { const d = dist(p, q); if (d < best) { best = d; snapMark = { p: q, kind }; } });
       if (snapMark) return snapMark.p;
     }
     const step = state.snap && state.snapStep !== 'off' ? (+state.snapStep || 20) : 0;
@@ -134,7 +138,7 @@
   // ---------- strumenti: ogni punto avanza il comando ----------
   const done = () => { pts = []; refresh(); };
   const needSel = () => { if (!selected().length) { say('Prima seleziona qualcosa del disegno.'); return false; } return true; };
-  const ask = (label, key) => ({ label, key });
+  const ask = (label, key, length) => ({ label, key, length });
   const TOOLS = {
     select: { name: 'Seleziona', key: 'S', icon: '➤', hint: 'Clic per selezionare (Maiusc per aggiungere). Trascina per spostare.' },
     line: { name: 'Linea', key: 'L', icon: '╱', hint: 'Primo punto, poi i successivi. Invio o Esc per finire.', point() { if (pts.length > 1) { make({ t: 'line', pts: pts.slice(-2) }); pts = [pts[pts.length - 1]]; } } },
@@ -144,7 +148,7 @@
     arc: { name: 'Arco', key: 'A', icon: '◠', hint: 'Tre punti: inizio, passaggio, fine.', point() { if (pts.length === 3) { make({ t: 'arc', pts: pts.slice() }); done(); } } },
     ellipse: { name: 'Ellisse', key: 'EL', icon: '⬭', hint: 'Centro, poi angolo del rettangolo che la contiene.', point() { if (pts.length === 2) { const [c, q] = pts; make({ t: 'pline', closed: true, pts: circlePoints(c, 1).slice(1).map(p => P(c.x + (p.x - c.x) * Math.abs(q.x - c.x), c.y + (p.y - c.y) * Math.abs(q.y - c.y))) }); done(); } } },
     polygon: { name: 'Poligono', key: 'POL', icon: '⬡', opts: [ask('Lati', 'sides')], hint: 'Centro, poi un vertice.', point() { if (pts.length === 2) { const [c, v] = pts, n = Math.max(3, Math.min(64, Math.round(opts.sides))); make({ t: 'pline', closed: true, pts: Array.from({ length: n }, (_, i) => rot(v, c, i * 2 * Math.PI / n)) }); done(); } } },
-    text: { name: 'Testo', key: 'T', icon: 'T', opts: [ask('Testo', 'text'), ask('Altezza cm', 'h')], hint: 'Scrivi il testo qui sopra, poi clicca dove metterlo.', point() { make({ t: 'text', pts: [pts[0]], s: String(opts.text), h: +opts.h || 12 }); done(); } },
+    text: { name: 'Testo', key: 'T', icon: 'T', opts: [ask('Testo', 'text'), ask('Altezza', 'h', 1)], hint: 'Scrivi il testo qui sopra, poi clicca dove metterlo.', point() { make({ t: 'text', pts: [pts[0]], s: String(opts.text), h: +opts.h || 12 }); done(); } },
     dim: { name: 'Quota', key: 'DIM', icon: '↔', hint: 'Due punti, poi la posizione della quota.', point() { if (pts.length === 3) { make({ t: 'dim', pts: pts.slice(), layer: 'Quote' }); done(); } } },
     dimrad: { name: 'Raggio', key: 'DRA', icon: 'R', hint: 'Clic su un cerchio o un arco.', pick(e, p) { const k = e.t === 'circle' ? { c: e.pts[0], r: dist(...e.pts) } : e.t === 'arc' ? circumcircle(...e.pts) : null; if (!k) return say('Serve un cerchio o un arco.'); make({ t: 'dimrad', pts: [k.c, add(k.c, mul(unit(sub(p, k.c)), k.r))], layer: 'Quote' }); refresh(); } },
     dimang: { name: 'Angolo', key: 'DAN', icon: '∠', hint: 'Vertice, poi un punto su ciascun lato.', point() { if (pts.length === 3) { make({ t: 'dimang', pts: pts.slice(), layer: 'Quote' }); done(); } } },
@@ -154,14 +158,14 @@
     rotate: { name: 'Ruota', key: 'RO', icon: '⟳', mod: true, hint: 'Centro, poi direzione (o scrivi i gradi).', point() { if (pts.length === 2) rotateBy(Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)); } },
     scale: { name: 'Scala', key: 'SC', icon: '⤡', mod: true, hint: 'Punto base, poi scrivi il fattore (es. 1.5).', point() {} },
     mirror: { name: 'Specchia', key: 'MI', icon: '⇋', mod: true, hint: 'Due punti dell’asse di simmetria.', point() { if (pts.length === 2) { checkpoint(); copies(selected(), p => reflect(p, pts[0], pts[1])); setTool('select'); } } },
-    offset: { name: 'Offset', key: 'O', icon: '⫽', opts: [ask('Distanza cm', 'off')], hint: 'Clic vicino a una linea, polilinea o cerchio, dal lato voluto.', pick(e, p) { offset(e, p); } },
+    offset: { name: 'Offset', key: 'O', icon: '⫽', opts: [ask('Distanza', 'off', 1)], hint: 'Clic vicino a una linea, polilinea o cerchio, dal lato voluto.', pick(e, p) { offset(e, p); } },
     trim: { name: 'Taglia', key: 'TR', icon: '✂', hint: 'Clic sul tratto di linea da eliminare.', pick(e, p) { trim(e, p); } },
     extend: { name: 'Estendi', key: 'EX', icon: '⇥', hint: 'Clic vicino all’estremo di linea da prolungare.', pick(e, p) { extend(e, p); } },
-    fillet: { name: 'Raccordo', key: 'F', icon: '╭', opts: [ask('Raggio cm', 'fillet')], hint: 'Clic su due linee, sul tratto da tenere.', two(a, pa, b, pb) { corner(a, pa, b, pb, false); } },
-    chamfer: { name: 'Smusso', key: 'CHA', icon: '◣', opts: [ask('Distanza cm', 'fillet')], hint: 'Clic su due linee, sul tratto da tenere.', two(a, pa, b, pb) { corner(a, pa, b, pb, true); } }
+    fillet: { name: 'Raccordo', key: 'F', icon: '╭', opts: [ask('Raggio', 'fillet', 1)], hint: 'Clic su due linee, sul tratto da tenere.', two(a, pa, b, pb) { corner(a, pa, b, pb, false); } },
+    chamfer: { name: 'Smusso', key: 'CHA', icon: '◣', opts: [ask('Distanza', 'fillet', 1)], hint: 'Clic su due linee, sul tratto da tenere.', two(a, pa, b, pb) { corner(a, pa, b, pb, true); } }
   };
   const ACTIONS = {
-    array: { name: 'Serie', key: 'AR', icon: '▦', opts: [ask('Righe', 'rows'), ask('Colonne', 'cols'), ask('Passo X', 'dx'), ask('Passo Y', 'dy')], run() {
+    array: { name: 'Serie', key: 'AR', icon: '▦', opts: [ask('Righe', 'rows'), ask('Colonne', 'cols'), ask('Passo X', 'dx', 1), ask('Passo Y', 'dy', 1)], run() {
       if (!needSel()) return; checkpoint(); const list = selected();
       for (let r = 0; r < Math.min(50, opts.rows); r++) for (let c = 0; c < Math.min(50, opts.cols); c++) if (r || c) copies(list, p => add(p, P(c * opts.dx, -r * opts.dy)));
     } },
@@ -275,41 +279,69 @@
     else if ((tool === 'move' || tool === 'copy') && selected().length) selected().forEach(s => paint({ ...s, pts: s.pts.map(p => add(p, sub(cursor, pts[0]))) }, '#e8590c', 1, '4 3'));
     paint(e, '#e8590c', 1.2, '6 4');
     const q = toScreen(cursor), v = sub(cursor, pts[pts.length - 1]);
-    el('text', { x: q.x + 14, y: q.y - 10, class: 'live' }).textContent = `${r1(len(v))} cm  ∠${r1((-Math.atan2(v.y, v.x) / D + 360) % 360)}°`;
+    el('text', { x: q.x + 14, y: q.y - 10, class: 'live' }).textContent = `${withUnit(len(v))}  ∠${r1((-Math.atan2(v.y, v.x) / D + 360) % 360)}°`;
   }
   function draw() {
     svg.textContent = '';
     const on = state.view === '2d' && !$('#mjView.open');
     svg.style.display = on ? '' : 'none';
     if (!on || !$('#room')) return;
-    cad().ents.forEach(e => { const l = layerOf(e); if (l.on) paint(e, sel.has(e.id) ? '#ff8c00' : l.color, sel.has(e.id) ? 2.6 : 1.6, sel.has(e.id) ? '7 3' : ''); });
+    cad().ents.forEach(e => { const l = layerOf(e); if (l.on) paint(e, sel.has(e.id) ? '#ff8c00' : l.color, (sel.has(e.id) ? 1.6 : 1) * prefs.lineWidth, sel.has(e.id) ? '7 3' : ''); });
     preview();
+    if (drag && drag.box) { const a = toScreen(drag.box), b = toScreen(drag.to), cross_ = b.x < a.x; el('rect', { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y), class: cross_ ? 'selbox crossing' : 'selbox' }); }
     if (tool !== 'select' && tool) {
       const q = toScreen(cursor);
-      el('path', { d: `M0 ${q.y}H${innerWidth}M${q.x} 0V${innerHeight}`, class: 'cross' });
+      if (prefs.crosshair) el('path', { d: `M0 ${q.y}H${innerWidth}M${q.x} 0V${innerHeight}`, class: 'cross' });
       if (snapMark) { el('rect', { x: q.x - 6, y: q.y - 6, width: 12, height: 12, class: 'osnap' }); el('text', { x: q.x + 10, y: q.y + 20, class: 'live' }).textContent = snapMark.kind; }
     }
   }
 
   // ---------- puntatore ----------
+  const inside = (p, poly) => poly.reduce((c, a, i) => { const b = poly[(i + 1) % poly.length]; return (a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x ? !c : c; }, false);
+  function boxSelect(a, b) { // da sinistra a destra: solo ciò che è dentro; al contrario: anche ciò che tocca
+    if (dist(a, b) * scale < 5) return;
+    const lo = P(Math.min(a.x, b.x), Math.min(a.y, b.y)), hi = P(Math.max(a.x, b.x), Math.max(a.y, b.y));
+    const within = p => p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y, c = [lo, P(hi.x, lo.y), hi, P(lo.x, hi.y)];
+    const touches = s => s.some(within) || c.some((q, i) => { const m = meet(...s, q, c[(i + 1) % 4]); return m && m.t >= 0 && m.t <= 1 && m.u >= 0 && m.u <= 1; });
+    cad().ents.filter(editable).forEach(e => {
+      const all = e.t === 'text' ? e.pts : segments(e).flat();
+      if (b.x < a.x ? (e.t === 'text' ? within(e.pts[0]) : segments(e).some(touches)) : all.every(within)) sel.add(e.id);
+    });
+    refresh();
+  }
   function feed(p) {
     const t = TOOLS[tool];
     if (!t || !t.point) return;
     pts.push(p); last = p; t.point(); refresh();
   }
-  let first = null;
+  let first = null, mark = null;
+  // tocco: il primo dito di un pizzico non deve lasciare segni
+  function cancelTouch() {
+    drag = null;
+    if (mark) { if (cad().nextId !== mark.id) undo2D(); if (pts.length > mark.pts) pts.length = mark.pts; first = mark.first; mark = null; }
+    refresh();
+  }
+  function gesture(x, y, dx, dy, k) { // due dita: sposta e ingrandisce
+    const before = toCm({ clientX: x - dx, clientY: y - dy });
+    zoom2D(k);
+    const after = toScreen(before);
+    pan.x += x - after.x; pan.y += y - after.y; applyPan();
+  }
   wrap.parentElement.addEventListener('contextmenu', ev => ev.preventDefault());
   window.addEventListener('pointerdown', ev => {
     if (state.view !== '2d' || ev.target.closest('.mj-ui, #mjBar, #mjView, .planner-sidebar, #selectionEditor, .room-tabs, .modal, [role=dialog]')) return;
     if (!ev.target.closest('#plannerStage, #plannerCanvasWrap, #mjCad')) return;
     if (ev.button === 1 || ev.button === 2) { drag = { pan: true, from: P(ev.clientX, ev.clientY) }; ev.preventDefault(); ev.stopPropagation(); return; }
     const raw = toCm(ev), t = TOOLS[tool];
+    mark = { pts: pts.length, first, id: cad().nextId };
     if (tool === 'select') {
       const e = pick(raw);
       if (!e) {
         if (!ev.shiftKey) { sel.clear(); refresh(); }
-        if (!ev.target.closest('#room *')) drag = { pan: true, from: P(ev.clientX, ev.clientY) };
-        return; // il clic va ai mobili del planner
+        // sul vuoto: finestra di selezione; sui mobili il clic resta al planner
+        const free = [$('#room'), stage, wrap].includes(ev.target) && !boxes().some(b => inside(raw, b.pts));
+        if (free) { ev.preventDefault(); ev.stopPropagation(); if (state.selected != null) { state.selected = null; renderItems(); } drag = { box: raw, to: raw }; }
+        return;
       }
       ev.preventDefault(); ev.stopPropagation();
       if (!ev.shiftKey && !sel.has(e.id)) sel.clear();
@@ -331,8 +363,9 @@
     if (state.view !== '2d') return;
     if (drag && drag.pan) { pan.x += ev.clientX - drag.from.x; pan.y += ev.clientY - drag.from.y; drag.from = P(ev.clientX, ev.clientY); return applyPan(); }
     if (!$('#room')) return;
+    if (drag && drag.box) { drag.to = toCm(ev); return draw(); }
     cursor = snapPoint(toCm(ev), pts[pts.length - 1]);
-    coords.textContent = `X ${r1(cursor.x)}   Y ${r1(rd() - cursor.y)} cm`;
+    coords.textContent = `X ${fmt(cursor.x)}   Y ${withUnit(rd() - cursor.y)}`;
     if (drag && sel.size) {
       const v = sub(toCm(ev), drag.from);
       if (!drag.moved && len(v) * scale < 4) return;
@@ -341,7 +374,7 @@
     }
     draw();
   });
-  window.addEventListener('pointerup', () => { drag = null; setTimeout(draw, 30); });
+  window.addEventListener('pointerup', () => { const box = drag && drag.box && drag; drag = null; if (box) boxSelect(box.box, box.to); setTimeout(draw, 30); });
   window.addEventListener('wheel', ev => {
     if (state.view !== '2d' || !ev.target.closest('#plannerStage, #plannerCanvasWrap')) return;
     ev.preventDefault(); ev.stopPropagation();
@@ -369,9 +402,9 @@
   let optsFor = null;
   function showOpts(t) {
     optsFor = t;
-    optsBox.innerHTML = (t.opts || []).map(o => `<label>${o.label}<input data-o="${o.key}" value="${esc(opts[o.key])}" ${o.key === 'text' ? 'size="24"' : 'size="6"'}></label>`).join('') + (t.run ? '<button>Applica</button>' : '');
+    optsBox.innerHTML = (t.opts || []).map(o => `<label>${o.label}${o.length ? ' ' + prefs.unit : ''}<input data-o="${o.key}" ${o.length ? 'data-len="1"' : ''} value="${esc(o.length ? fmt(opts[o.key]) : opts[o.key])}" ${o.key === 'text' ? 'size="24"' : 'size="6"'}></label>`).join('') + (t.run ? '<button>Applica</button>' : '');
     optsBox.style.display = t.opts ? 'flex' : 'none';
-    optsBox.querySelectorAll('input').forEach(i => i.oninput = () => { opts[i.dataset.o] = i.dataset.o === 'text' ? i.value : parseFloat(i.value.replace(',', '.')) || 0; });
+    optsBox.querySelectorAll('input').forEach(i => i.oninput = () => { opts[i.dataset.o] = i.dataset.o === 'text' ? i.value : (parseFloat(i.value.replace(',', '.')) || 0) / (i.dataset.len ? UNIT() : 1); });
     const b = optsBox.querySelector('button'); if (b) b.onclick = () => { t.run(); refresh(); };
   }
   // riga di comando: sigle (L, REC, TR…), coordinate "x,y", "@dx,dy", "@lunghezza<angolo" o una misura
@@ -383,13 +416,13 @@
     if (tl) return setTool(tl);
     if (ac) return run(ac);
     if (s === 'U') return undo2D(), refresh();
-    const num = v => parseFloat(v), base = pts[pts.length - 1] || last || P(0, rd());
+    const num = v => parseFloat(v) / UNIT(), raw = v => parseFloat(v), base = pts[pts.length - 1] || last || P(0, rd());
     let m;
-    if ((m = s.match(/^@(-?[\d.]+)<(-?[\d.]+)$/))) return feed(add(base, P(num(m[1]) * Math.cos(num(m[2]) * D), -num(m[1]) * Math.sin(num(m[2]) * D))));
+    if ((m = s.match(/^@(-?[\d.]+)<(-?[\d.]+)$/))) return feed(add(base, P(num(m[1]) * Math.cos(raw(m[2]) * D), -num(m[1]) * Math.sin(raw(m[2]) * D))));
     if ((m = s.match(/^@(-?[\d.]+)[,;](-?[\d.]+)$/))) return feed(add(base, P(num(m[1]), -num(m[2]))));
     if ((m = s.match(/^(-?[\d.]+)[,;](-?[\d.]+)$/))) return feed(P(num(m[1]), rd() - num(m[2])));
     if (/^-?[\d.]+$/.test(s) && pts.length) {
-      const v = num(s);
+      const v = tool === 'rotate' || tool === 'scale' ? raw(s) : num(s);
       if (tool === 'rotate') return rotateBy(-v * D);
       if (tool === 'scale') { if (v > 0) { checkpoint(); transform(selected(), p => add(pts[0], mul(sub(p, pts[0]), v))); selected().forEach(e => { if (e.h) e.h *= v; }); setTool('select'); } return; }
       return feed(add(base, mul(unit(sub(cursor, base)), v))); // distanza nella direzione del mouse
@@ -510,12 +543,38 @@
     <h6>Stile</h6>${['ombreggiato', 'spigoli', 'filo'].map(m => `<button data-mode="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}<h6>Sezione</h6><input type="range" min="5" max="100" value="100" id="mjSection"><h6>Scena</h6><button data-pro="1">Luci, muri, export</button>`);
   const bottom = ui('mjBottom', `<div id="mjOpts"></div><div id="mjHint"></div><div class="line"><input id="mjCmd" placeholder="Comando o misura  (L, REC, TR…  100,50  @200<90)" autocomplete="off" spellcheck="false"><button id="mjOrtho" title="F8">Orto</button><button id="mjSnap" class="on" title="F3">Snap oggetti</button><button id="mjGrid" class="on" title="F7">Griglia</button><span id="mjXY">X 0   Y 0 cm</span></div>`);
   const panel = ui('mjPanel', '');
+  ui('mjProps', '');
   const optsBox = $('#mjOpts'), coords = $('#mjXY'), cmd = $('#mjCmd'), hint = $('#mjHint');
   function say(s) { hint.textContent = s; }
   function refresh() {
     rail.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
     if (state.view === '3d') decorate();
     draw();
+    properties();
+  }
+  const NAMES = { line: 'Linea', pline: 'Polilinea', circle: 'Cerchio', arc: 'Arco', text: 'Testo', dim: 'Quota', dimrad: 'Quota raggio', dimang: 'Quota angolo' };
+  function properties() {
+    const list = selected(), box = $('#mjProps');
+    box.style.display = list.length && state.view === '2d' ? 'block' : 'none';
+    if (!list.length) return;
+    const e = list[0], one = list.length === 1;
+    const total = list.filter(x => !isDim(x) && x.t !== 'text').flatMap(segments).reduce((s, [a, b]) => s + dist(a, b), 0);
+    const field = (label, k, v) => `<label>${label}<input data-p="${k}" value="${esc(v)}"></label>`;
+    box.innerHTML = `<h4>${one ? NAMES[e.t] : list.length + ' elementi'}</h4>`
+      + (one && e.t === 'line' ? field('Lunghezza ' + prefs.unit, 'len', fmt(dist(...e.pts))) : '')
+      + (one && e.t === 'circle' ? field('Raggio ' + prefs.unit, 'r', fmt(dist(...e.pts))) : '')
+      + (one && e.t === 'text' ? field('Testo', 's', e.s) + field('Altezza ' + prefs.unit, 'h', fmt(e.h)) : '')
+      + (total && !(one && e.t === 'line') ? `<p>Lunghezza totale: ${withUnit(total)}</p>` : '')
+      + (one && (e.t === 'circle' || e.closed) ? `<p>Area: ${(area(path(e).slice(0, -1)) / 10000).toFixed(2)} m²</p>` : '')
+      + `<label>Livello<select data-p="layer">${cad().layers.map(l => `<option ${l.name === e.layer ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label><button data-del="1">Cancella</button>`;
+    box.querySelectorAll('[data-p]').forEach(i => i.onchange = () => {
+      const k = i.dataset.p, n = parseFloat(i.value.replace(',', '.')) / UNIT();
+      if (k === 'layer') { checkpoint(); list.forEach(x => x.layer = i.value); }
+      else if (k === 's') { checkpoint(); e.s = i.value; }
+      else if (n > 0) { checkpoint(); if (k === 'h') e.h = n; else e.pts[1] = add(e.pts[0], mul(unit(sub(e.pts[1], e.pts[0])), n)); }
+      refresh();
+    });
+    box.querySelector('[data-del]').onclick = () => run('erase');
   }
   function view(v) {
     if (v === '3d') { setTool('select'); $('#view3d').click(); } else $('#view2d').click();
@@ -546,7 +605,7 @@
     $('#mjToLayer').onclick = () => { if (needSel()) { checkpoint(); selected().forEach(e => e.layer = c.layer); refresh(); } };
   }
   function filePanel() {
-    panel.innerHTML = `<h4>File</h4><button data-f="pdf">PDF del progetto</button><button data-f="plot">Stampa pianta in scala</button><label>Scala 1:<select id="mjRatio"><option>20</option><option>25</option><option selected>50</option><option>100</option></select></label>
+    panel.innerHTML = `<h4>File</h4><button data-f="pdf">PDF del progetto</button><button data-f="plot">Stampa pianta in scala</button><label>Scala 1:<select id="mjRatio">${[20, 25, 50, 100].map(n => `<option ${n == prefs.ratio ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <button data-f="dxfout">Esporta DXF (AutoCAD)</button><button data-f="dxfin">Importa DXF</button><input type="file" id="mjDxf" accept=".dxf" hidden><button data-f="glb">Esporta modello 3D (.glb)</button><button data-f="png">Immagine 3D (.png)</button>`;
     const f = { pdf: () => $('#panelPdf').click(), plot: () => plot(+$('#mjRatio').value), dxfout: dxfOut, dxfin: () => $('#mjDxf').click(), glb: () => { view('3d'); $('#export3dGLB').click(); }, png: () => { view('3d'); $('#export3dPNG').click(); } };
     panel.querySelectorAll('[data-f]').forEach(b => b.onclick = () => f[b.dataset.f]());
@@ -603,10 +662,19 @@
   window.addEventListener('resize', () => { layoutRoom(); draw(); });
   $('#mjBar').addEventListener('click', () => { const planner = !$('#mjView.open'); document.body.classList.toggle('mj-away', !planner); if (planner) layoutRoom(); draw(); });
 
+  function applyPrefs() {
+    state.snap = prefs.step > 0; state.snapStep = prefs.step > 0 ? prefs.step : 'off';
+    opts.h = prefs.textHeight;
+    document.body.classList.toggle('mj-light', prefs.theme === 'light');
+    document.body.style.setProperty('--ui', prefs.uiScale);
+    refresh();
+  }
   setTool('select');
+  ortho = prefs.ortho; osnap = prefs.osnap;
+  $('#mjOrtho').classList.toggle('on', ortho); $('#mjSnap').classList.toggle('on', osnap);
   layoutRoom();
-  draw();
-  window.mjStudio = { command, cad, plot, dxfOut, dxfIn, view };
+  applyPrefs();
+  window.mjStudio = { command, cad, plot, dxfOut, dxfIn, view, applyPrefs, cancelTouch, gesture, setTool, selection: sel, TOOLS, ACTIONS };
   document.documentElement.dataset.mjStudio = '1';
   };
   // parte dopo che il gestionale è pronto
