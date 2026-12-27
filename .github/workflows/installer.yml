@@ -17,11 +17,11 @@ jobs:
           - { os: ubuntu-latest, nome: Linux }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '21', cache: maven }
       - run: bash package.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: MajoraPlanner-${{ matrix.nome }}
           path: target/installer/*
