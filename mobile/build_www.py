@@ -31,7 +31,7 @@ i = page.rindex("</body>")
     "icons": [{"src": "icon.png", "sizes": "256x256", "type": "image/png"}]}), encoding="utf-8")
 files = ["./"] + sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 (out / "sw.js").write_text(
-    "const C = 'majora-1.4.0', F = " + json.dumps(files) + ";\n"
+    "const C = 'majora-1.4.1', F = " + json.dumps(files) + ";\n"
     "self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F))));\n"
     "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n))))));\n"
     "self.addEventListener('fetch', e => e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))));\n",

@@ -88,7 +88,7 @@
       <li><b>Colori</b>: scegli pavimento, pareti e finiture.</li>
       <li><b>3D</b>: gira la stanza trascinando.</li>
       <li><b>Preventivo</b>: invialo al negozio su WhatsApp.</li></ol>
-      <p>Per passare a un’altra parte della tavola trascina un punto vuoto. ↶ annulla l’ultima cosa fatta.</p>`);
+      <p>Per spostare o ingrandire la tavola usa due dita (al computer tasto destro e rotella). ⤢ la rimette al centro, ↶ annulla l’ultima cosa fatta.</p>`);
 
     // ---------- cambio versione ----------
     const top = document.createElement('button'); top.id = 'mjMode'; $('#mjBar').append(top);

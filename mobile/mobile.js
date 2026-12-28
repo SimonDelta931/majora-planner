@@ -107,7 +107,19 @@
     new MutationObserver(sync).observe($('#mjPanel'), { attributes: true, attributeFilter: ['style'] });
     const layout = () => { closeSheets(); document.body.classList.toggle('mj-compact', narrow.matches); layoutRoom(); renderItems(); studio.applyPrefs(); sync(); };
     narrow.addEventListener('change', layout);
-    window.addEventListener('resize', () => setTimeout(layout, 250));
+    // con la tastiera aperta lo schermo si accorcia: in quel caso il disegno deve restare fermo
+    let size = [innerWidth, innerHeight], wait;
+    const typing = () => ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    window.addEventListener('resize', () => {
+      clearTimeout(wait);
+      wait = setTimeout(() => {
+        const [w, h] = size;
+        if (typing() && innerWidth === w) return;
+        if (innerWidth === w && Math.abs(innerHeight - h) < 80) return; // barra del browser
+        size = [innerWidth, innerHeight]; layout();
+        if (innerWidth !== w && state.view === '2d') studio.fit();
+      }, 250);
+    });
     // tasto indietro di Android: chiude ciò che è aperto; false = esci dall'app
     const inner = window.mjBack;
     window.mjBack = () => {

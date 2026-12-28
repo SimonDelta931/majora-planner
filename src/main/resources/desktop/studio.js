@@ -95,7 +95,18 @@
   const toScreen = p => add(origin(), mul(p, scale));
   const toCm = ev => mul(sub(P(ev.clientX, ev.clientY), origin()), 1 / scale);
   const pan = P(0, 0);
-  const applyPan = () => { stage.style.setProperty('--px', pan.x + 'px'); stage.style.setProperty('--py', pan.y + 'px'); draw(); };
+  const applyPan = () => { // la tavola non può uscire del tutto dallo schermo, e le quote la seguono
+    const limit = (v, size) => Math.max(-size, Math.min(size, v)), z = Math.max(1, state.zoom);
+    pan.x = limit(pan.x, innerWidth * .6 * z); pan.y = limit(pan.y, innerHeight * .6 * z);
+    stage.style.setProperty('--px', pan.x + 'px'); stage.style.setProperty('--py', pan.y + 'px');
+    if (state.view === '2d') drawDimensions2D(rw(), rd());
+    draw();
+  };
+  function fit() { // zoom 1 e stanza al centro, senza far scorrere la pagina
+    pan.x = pan.y = 0; state.zoom = 1;
+    wrap.scrollLeft = wrap.scrollTop = stage.scrollLeft = stage.scrollTop = 0;
+    layoutRoom(); renderItems(); applyPan();
+  }
 
   // ---------- stato degli strumenti ----------
   const sel = new Set();
@@ -335,9 +346,8 @@
     const raw = toCm(ev), t = TOOLS[tool];
     if (prefs.mode === 'basic') { // versione semplice: sui mobili agisce il planner, sul vuoto si sposta la tavola
       if ([$('#room'), stage, wrap].includes(ev.target) && !boxes().some(b => inside(raw, b.pts))) {
-        ev.preventDefault(); ev.stopPropagation();
+        ev.preventDefault(); ev.stopPropagation(); // un dito sul vuoto non sposta nulla: per muovere la tavola ce ne vogliono due
         if (state.selected != null) { state.selected = null; renderItems(); }
-        drag = { pan: true, from: P(ev.clientX, ev.clientY) };
       }
       return;
     }
@@ -625,7 +635,7 @@
   viewSeg.onclick = e => {
     const b = e.target.dataset;
     if (b.v) view(b.v);
-    else if (b.z === 'fit') { if (state.view === '3d') camera3d([.62, .6, .95]); else { pan.x = pan.y = 0; fit2D(); applyPan(); } }
+    else if (b.z === 'fit') { if (state.view === '3d') camera3d([.62, .6, .95]); else fit(); }
     else if (b.z === 'undo') { undo2D(); refresh(); } else if (b.z === 'redo') { redo2D(); refresh(); }
     else if (b.z === 'full') fullscreen();
   };
@@ -684,7 +694,7 @@
   $('#mjOrtho').classList.toggle('on', ortho); $('#mjSnap').classList.toggle('on', osnap);
   layoutRoom();
   applyPrefs();
-  window.mjStudio = { command, cad, plot, dxfOut, dxfIn, view, applyPrefs, cancelTouch, gesture, setTool, selection: sel, TOOLS, ACTIONS };
+  window.mjStudio = { command, cad, plot, dxfOut, dxfIn, view, applyPrefs, cancelTouch, gesture, fit, setTool, selection: sel, TOOLS, ACTIONS };
   document.documentElement.dataset.mjStudio = '1';
   };
   // parte dopo che il gestionale è pronto
