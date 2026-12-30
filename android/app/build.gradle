@@ -7,8 +7,14 @@ android {
         applicationId 'it.majora.planner'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '1.4.1'
+        versionCode 7
+        versionName '2.0.0'
+    }
+    flavorDimensions 'app'
+    productFlavors {
+        // casa: l'app per i clienti. pro: quella del negozio e dei progettisti (stesso id di prima, i dati restano)
+        casa { dimension 'app'; applicationId 'it.majora.casa'; manifestPlaceholders = [nome: 'Majora Casa'] }
+        pro { dimension 'app'; manifestPlaceholders = [nome: 'Majora Pro'] }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

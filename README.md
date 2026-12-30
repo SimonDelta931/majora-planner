@@ -23,16 +23,14 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - Salvataggio automatico, ripresa dell'ultimo lavoro, Ctrl+S
 - Finestra di selezione e riquadro proprietà
 
-## Due versioni nella stessa app
-- **Semplice** (clienti): Stanza, Mobili, Colori, 3D, PDF e richiesta di preventivo su WhatsApp.
-- **Avanzata** (negozio): tutti gli strumenti, archivio, preventivi, catalogo. Si può proteggere con un PIN (Impostazioni).
-
-Al primo avvio si sceglie la versione; si cambia dal pulsante nella barra in alto.
+## Due app separate (2.0)
+- **Majora Pro** (negozio e progettisti): il programma per Windows, Mac e Linux descritto sopra, con CAD, archivio, preventivi e catalogo. C'è anche l'APK per tablet e telefono.
+- **Majora Casa** (clienti): app Android semplice, in `client/`. Stanza, Arredi, Colori, Preventivo su WhatsApp, PDF. Con "Invia a un progettista" crea un file `.majora`, che in Pro si apre da Clienti e progetti → "Apri progetto di un cliente".
 
 ## Telefono e tablet
-- App Android: `python3 mobile/build_www.py && gradle -p android assembleDebug` (in automatico: Actions → "App Android Majora Planner" → `MajoraPlanner-Android`). Sul telefono: apri l'APK e consenti l'installazione da origini sconosciute.
-- Un dito disegna, due dita spostano e ingrandiscono. I file esportati finiscono in Download.
-- iPhone: la cartella prodotta dallo script è anche una web app; va pubblicata su un indirizzo https per poterla "Aggiungere alla schermata Home".
+- APK: `python3 mobile/build_www.py --casa && python3 mobile/build_www.py && gradle -p android assembleDebug`
+- In automatico: Actions → "App Android Majora Planner" → `MajoraCasa-Android-clienti` e `MajoraPro-Android`. Sul telefono: apri l'APK e consenti l'installazione da origini sconosciute.
+- Un dito sposta i mobili, due dita spostano e ingrandiscono la pianta. I file esportati finiscono in Download.
 
 ## Creare gli installer
 - Su GitHub: scheda **Actions** → *Installer Majora Planner* → l'esecuzione → **Artifacts** (Windows, Mac, Linux).

@@ -38,7 +38,7 @@
     if (e.pointerType !== 'touch' || state.view !== '2d' || !e.target.closest('#plannerStage, #plannerCanvasWrap, #mjCad') || e.target.closest('.mj-ui')) return;
     if (e.isPrimary) { fingers.clear(); pinching = false; }
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (fingers.size === 2 && window.mjStudio) { stop(e); pinching = true; last = middle(); window.mjStudio.cancelTouch(); }
+    if (fingers.size === 2 && window.mjStudio) { stop(e); pinching = true; last = middle(); window.dispatchEvent(new PointerEvent('pointerup')); window.mjStudio.cancelTouch(); }
   }, true);
   window.addEventListener('pointermove', e => {
     if (!fingers.has(e.pointerId)) return;
@@ -50,7 +50,8 @@
     window.mjStudio.gesture(m.x, m.y, m.x - last.x, m.y - last.y, m.d / last.d);
     last = m;
   }, true);
-  ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (fingers.delete(e.pointerId) && pinching) stop(e); }, true));
+  window.addEventListener('pointerup', e => { fingers.delete(e.pointerId); }, true);
+  window.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); window.dispatchEvent(new PointerEvent('pointerup')); }, true);
 
   // ---------- menu a comparsa per il telefono ----------
   const $ = s => document.querySelector(s);
@@ -70,15 +71,13 @@
 
     // il menu riusa i pulsanti veri, che sul telefono restano nascosti
     function fillMenu() {
-      const basic = window.mjPrefs.mode === 'basic', items = [];
+      const items = [];
       const add = (text, run, main) => items.push({ text, run, main });
       const click = sel => () => $(sel).click();
       add('Disegno', click('#mjBar [data-t=planner]'));
-      if (!basic) [['clienti', 'Clienti e progetti'], ['preventivo', 'Preventivo'], ['catalogo', 'Catalogo'], ['impostazioni', 'Impostazioni']].forEach(([k, n]) => add(n, click(`#mjBar [data-t=${k}]`)));
+      [['clienti', 'Clienti e progetti'], ['preventivo', 'Preventivo'], ['catalogo', 'Catalogo'], ['impostazioni', 'Impostazioni']].forEach(([k, n]) => add(n, click(`#mjBar [data-t=${k}]`)));
       add(document.body.classList.contains('mj-rooms') ? 'Nascondi ambienti' : 'Ambienti', () => { click('#mjBar [data-t=planner]')(); document.body.classList.toggle('mj-rooms'); });
-      if (basic) { add('Salva in PDF', click('#mjBasicExtra [data-b=pdf]')); add('Ricomincia', click('#mjBasicExtra [data-b=new]')); }
-      add('Aiuto', () => basic ? window.mjBasicHelp() : window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' })));
-      add(basic ? 'Versione avanzata' : 'Versione semplice', click('#mjMode'), true);
+      add('Aiuto', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' })));
       sheet.innerHTML = '';
       items.forEach(x => { const b = document.createElement('button'); b.textContent = x.text; if (x.main) b.className = 'main'; b.onclick = () => { closeSheets(); x.run(); }; sheet.append(b); });
     }
@@ -105,6 +104,17 @@
     };
     new MutationObserver(sync).observe($('#mjRail'), { subtree: true, attributes: true, attributeFilter: ['class'] });
     new MutationObserver(sync).observe($('#mjPanel'), { attributes: true, attributeFilter: ['style'] });
+    // scelto o aggiunto un mobile, la tendina si chiude da sola
+    let chosen = null;
+    const draw = window.renderItems;
+    window.renderItems = function () {
+      const r = draw.apply(this, arguments);
+      if (state.selected !== chosen) {
+        chosen = state.selected;
+        if (chosen != null && document.body.classList.contains('mj-compact')) setTimeout(() => { const b = $('#mjSide button.on'); if (b && b.dataset.s === 'arredi') b.click(); });
+      }
+      return r;
+    };
     const layout = () => { closeSheets(); document.body.classList.toggle('mj-compact', narrow.matches); layoutRoom(); renderItems(); studio.applyPrefs(); sync(); };
     narrow.addEventListener('change', layout);
     // con la tastiera aperta lo schermo si accorcia: in quel caso il disegno deve restare fermo
@@ -121,10 +131,8 @@
       }, 250);
     });
     // tasto indietro di Android: chiude ciò che è aperto; false = esci dall'app
-    const inner = window.mjBack;
     window.mjBack = () => {
       if (closeSheets()) return true;
-      if ($('#mjModal.open') && inner) return inner();
       const help = $('#mjHelp.open');
       if (help) { help.classList.remove('open'); return true; }
       if ($('#mjView.open')) { $('#mjBar [data-t=planner]').click(); return true; }

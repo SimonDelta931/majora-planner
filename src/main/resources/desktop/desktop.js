@@ -76,7 +76,7 @@
       <div class="row"><label>Cliente<input id="pc" value="${esc(cur.client)}"></label><label>Telefono<input id="pt" value="${esc(cur.phone)}"></label>
       <label>Nome progetto<input id="pn" value="${esc(cur.name)}"></label><label>Note<input id="po" size="40" value="${esc(cur.notes)}"></label>
       ${cur.id ? '<button class="main" data-a="update">Aggiorna questo progetto</button>' : ''}
-      <button class="${cur.id ? '' : 'main'}" data-a="create">Salva come nuovo progetto</button><button data-a="blank">Stanza nuova</button></div>
+      <button class="${cur.id ? '' : 'main'}" data-a="create">Salva come nuovo progetto</button><button data-a="blank">Stanza nuova</button><button data-a="import">Apri progetto di un cliente</button><input type="file" id="pimp" accept=".majora,.json" hidden></div>
       <div class="row"><input id="ps" type="search" placeholder="Cerca cliente, telefono o progetto" size="40" value="${esc(filter)}"></div><div id="pl"></div>`;
     const list = () => {
       const q = filter.toLowerCase();
@@ -89,6 +89,19 @@
     const actions = {
       async create() { const f = fields(); if (!f.client) return alert('Scrivi il nome del cliente.'); const p = { id: newId(), ...f }; projects.push(p); await put('progetti', projects); openProject = p.id; pages.clienti(); },
       async update() { Object.assign(projects.find(p => p.id === openProject), fields()); await put('progetti', projects); pages.clienti(); },
+      import() {
+        $('#pimp').onchange = async e => {
+          try {
+            // il file arriva da fuori: niente marcatori HTML nei testi
+            const f = JSON.parse(await e.target.files[0].text(), (k, v) => typeof v === 'string' ? v.replace(/[<>]/g, '') : v);
+            if (f.majoraProject !== 1 || !f.data || !f.data.state) throw new Error('formato');
+            const p = { id: newId(), client: f.client || 'Cliente', phone: '', name: 'Da Majora Casa', notes: f.note || '', updated: new Date().toISOString(), data: f.data };
+            projects.push(p); await put('progetti', projects); openProject = p.id;
+            applyProjectData(JSON.parse(JSON.stringify(f.data))); go('planner');
+          } catch (err) { alert('Questo file non è un progetto Majora.'); }
+        };
+        $('#pimp').click();
+      },
       blank() {
         if (!confirm('Aprire una stanza vuota? Le modifiche non salvate andranno perse.')) return;
         openProject = null;
@@ -254,7 +267,7 @@
   window.mjDesk = { settings, projects, pages, put, get, go, get current() { return openProject; }, set current(v) { openProject = v; } };
   // preferenze del programma (le usa lo studio, le modifica la pagina Impostazioni)
   window.mjPrefsDefault = { unit: 'cm', theme: 'dark', uiScale: 1, lineWidth: 1.6, crosshair: true, step: 0, textHeight: 12, ratio: 50, ortho: false, osnap: true,
-    mode: '', pin: '', kinds: { fine: true, medio: true, centro: true, quadrante: true, intersezione: true }, autosave: true, every: 10, reopen: true, tips: true, seen: false };
+    kinds: { fine: true, medio: true, centro: true, quadrante: true, intersezione: true }, autosave: true, every: 10, reopen: true, tips: true, seen: false };
   const ui = settings.ui || {};
   window.mjPrefs = settings.ui = Object.assign({}, window.mjPrefsDefault, ui, { kinds: Object.assign({}, window.mjPrefsDefault.kinds, ui.kinds) });
   openPlannerPage();

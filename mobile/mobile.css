@@ -92,3 +92,18 @@ body.mj-compact.mj-away :is(#mjDock, #mjTool, #mjDrawerClose) { display: none !i
 body.mj-compact.mj-away #mjSheet { display: grid !important; }
 body.mj-compact :is(#mjRail, #mjSide, #mj3d, #mjSheet, #mjPanel) { background: #1b1d22; }
 body.mj-compact.mj-light :is(#mjRail, #mjSide, #mj3d, #mjSheet, #mjPanel) { background: #fff; }
+
+/* più compatto */
+body.mj-compact #mjBar, body.mj-compact #mjViews { height: 40px; }
+body.mj-compact #mjBar img { width: 24px; height: 24px; }
+body.mj-compact #mjViews button { min-width: 34px; padding: 5px 8px; font-size: 13px; }
+body.mj-compact #mjDock { padding: 5px; gap: 6px; border-radius: 14px; }
+body.mj-compact #mjDock button { min-height: 40px; font-size: 11px; }
+body.mj-compact #mjDock button i { font-size: 15px; line-height: 17px; }
+body.mj-compact :is(#mjRail, #mjSide, #mj3d, #mjSheet) { gap: 6px; padding: 12px 10px 14px; max-height: 58vh; }
+body.mj-compact #mjRail button { height: 46px; }
+body.mj-compact #mjSide button, body.mj-compact #mj3d button, body.mj-compact #mjSheet button { min-height: 38px; font-size: 12.5px; }
+body.mj-compact .planner-sidebar :is(.piece-accordion-header, .panel-block-title, summary) { min-height: 0 !important; padding-block: 8px !important; font-size: 13px !important; }
+body.mj-compact .planner-sidebar h3, body.mj-compact .planner-sidebar h4 { font-size: 13px !important; }
+body.mj-compact #mjView input, body.mj-compact #mjView select { padding: 7px 10px; }
+body.mj-compact #mjView h2 { font-size: 20px; }

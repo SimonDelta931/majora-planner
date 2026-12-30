@@ -104,6 +104,6 @@
       document.documentElement.dataset.mjSync = '1';
     })();
   };
-  const wait = () => document.documentElement.dataset.mjModes ? start() : setTimeout(wait, 50);
+  const wait = () => document.documentElement.dataset.mjGuide ? start() : setTimeout(wait, 50);
   wait();
 })();

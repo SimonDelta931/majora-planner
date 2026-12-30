@@ -35,7 +35,7 @@ import java.util.Set;
 /** Il planner dentro una WebView: le pagine stanno nell'app, quindi funziona senza internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "app.majora.invalid";
-    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza", "collegamento", "coda");
+    private static final Set<String> DB = Set.of("progetti", "preventivi", "catalogo", "impostazioni", "bozza", "collegamento", "coda", "casa");
     private static final Map<String, String> TYPES = Map.of(
             "html", "text/html", "js", "text/javascript", "css", "text/css", "webp", "image/webp", "png", "image/png",
             "jpg", "image/jpeg", "svg", "image/svg+xml", "woff2", "font/woff2", "json", "application/json");
@@ -177,6 +177,26 @@ public class MainActivity extends Activity {
                 }
             } catch (IOException e) {
                 toast("Salvataggio non riuscito: " + e.getMessage());
+            }
+        }
+
+        /** Apre il menu "Condividi" di Android con il file, per mandarlo a un progettista. */
+        @JavascriptInterface
+        public void share(String name, String base64, String type) {
+            String safe = name.replaceAll("[^\\p{L}\\p{N} ._()-]", "_");
+            if (Build.VERSION.SDK_INT < 29) { save(name, base64); return; }
+            try {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new IOException("file non creato");
+                try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(Base64.decode(base64, Base64.DEFAULT)); }
+                Intent i = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(android.content.ClipData.newRawUri(safe, u));
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "Invia il progetto")));
+            } catch (IOException e) {
+                toast("Invio non riuscito: " + e.getMessage());
             }
         }
 
