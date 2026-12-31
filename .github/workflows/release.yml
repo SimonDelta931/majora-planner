@@ -1,0 +1,39 @@
+name: Pubblica i download
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  rilascio:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      # prende i programmi dall'ultima compilazione riuscita: stessa firma, niente da ricompilare
+      - run: |
+          set -euo pipefail
+          ultima() { gh run list --workflow "$1" --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId'; }
+          apk=$(ultima android.yml); inst=$(ultima installer.yml)
+          gh run download "$apk" -n MajoraCasa-Android-clienti -D a
+          gh run download "$apk" -n MajoraPro-Android -D a
+          mkdir out
+          cp a/MajoraCasa.apk a/MajoraPro.apk out/
+          for s in Windows Mac-AppleSilicon Mac-Intel Linux; do
+            gh run download "$inst" -n "MajoraPlanner-$s" -D "i/$s"
+            f=$(find "i/$s" -type f | head -1)
+            cp "$f" "out/MajoraPlanner-$s.${f##*.}"
+          done
+          ls -l out
+          v=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pom.xml | head -1)
+          if gh release view "v$v" >/dev/null 2>&1; then
+            gh release upload "v$v" out/* --clobber
+          else
+            gh release create "v$v" out/* --target "$GITHUB_SHA" --title "Majora Planner $v" --latest \
+              --notes "Majora Casa (clienti, Android) e Majora Pro (Windows, Mac, Linux, Android). Installer non firmati: al primo avvio il sistema può avvisare."
+          fi
