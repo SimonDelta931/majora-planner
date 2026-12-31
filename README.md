@@ -27,6 +27,21 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - **Majora Pro** (negozio e progettisti): il programma per Windows, Mac e Linux descritto sopra, con CAD, archivio, preventivi e catalogo. C'è anche l'APK per tablet e telefono.
 - **Majora Casa** (clienti): app Android semplice, in `client/`. Stanza, Arredi, Colori, Preventivo su WhatsApp, PDF. Con "Invia a un progettista" crea un file `.majora`, che in Pro si apre da Clienti e progetti → "Apri progetto di un cliente".
 
+## Novità 2.1
+- All'avvio si entra subito nel planner (schermata animata), senza mai vedere il sito
+- Molti più pavimenti e pareti, divisi per materiale: parquet, marmo, gres e pietra, maioliche, resine; tinte, intonaci, carta da parati, legno, pietra e mattoni, piastrelle
+- Stanze con angoli curvi, colonne tonde e quadrate, modalità notte
+- Zoom e spostamento a due dita anche in 3D, anche partendo da un mobile
+
+## Sicurezza
+- Il server interno del programma risponde solo su questo computer, e i dati li legge e scrive solo la finestra del programma (chiave nuova a ogni avvio)
+- Nelle pagine girano solo gli script dell'app (Content-Security-Policy)
+- I testi di file `.majora`, copie di sicurezza e catalogo scaricato vengono ripuliti prima di usarli
+- Gli APK non sono ispezionabili; restano firmati con la chiave di prova: per distribuirli sugli store serve una firma di rilascio
+
+## iPhone
+Non c'è ancora un'app iOS. La versione web per telefono (`python3 mobile/build_www.py --casa cartella`) è predisposta per Safari (tacca, "Aggiungi a Home"), ma va pubblicata su un indirizzo https e **non è stata provata su un iPhone**. Per l'App Store servono un account Apple Developer (a pagamento, annuale) e un involucro nativo compilato su Mac.
+
 ## Telefono e tablet
 - APK: `python3 mobile/build_www.py --casa && python3 mobile/build_www.py && gradle -p android assembleDebug`
 - In automatico: Actions → "App Android Majora Planner" → `MajoraCasa-Android-clienti` e `MajoraPro-Android`. Sul telefono: apri l'APK e consenti l'installazione da origini sconosciute.

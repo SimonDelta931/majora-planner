@@ -81,7 +81,7 @@
         test: async () => { await call('/v1/stato'); return 'Collegamento riuscito.'; },
         push: async () => { if (!link.token) return 'Scrivi prima la chiave del negozio.'; return `Inviati ${await push()} elementi.`; },
         catalog: async () => {
-          const c = await call('/v1/catalogo');
+          const c = mjParse(JSON.stringify(await call('/v1/catalogo')));
           if (!c || !c.edits || !Array.isArray(c.added) || !Array.isArray(c.walls)) return 'Sul sito non c’è ancora un catalogo.';
           if (!confirm('Sostituire il catalogo di questo dispositivo con quello del sito?')) return '';
           await desk.put('catalogo', { edits: c.edits, added: c.added, walls: c.walls });

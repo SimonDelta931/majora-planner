@@ -17,6 +17,15 @@
   const custom = Object.assign({ edits: {}, added: [], walls: [] }, await get('catalogo') || {});
   const settings = Object.assign({ shop: 'Majora', address: 'Via San Giovanni Bosco 37, Canicattì', phone: '327 981 3640', vatId: '', vat: 22, validity: 30, terms: '' }, await get('impostazioni') || {});
 
+  // le pareti "mie" vengono dopo quelle di serie: con i nuovi materiali i vecchi numeri vanno spostati
+  if (settings.matv !== 2) {
+    const shift = o => { if (o && o.wall >= mjMaterials.baseWalls) o.wall += mjMaterials.addedWalls; };
+    projects.forEach(p => { const d = p.data || {}; shift(d.state); (d.rooms || []).forEach(r => shift(r.data)); });
+    settings.matv = 2;
+    if (projects.length) await put('progetti', projects);
+    await put('impostazioni', settings);
+  }
+
   // ---------- file e collegamenti esterni passano da Java ----------
   const nativeClick = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
@@ -92,8 +101,8 @@
       import() {
         $('#pimp').onchange = async e => {
           try {
-            // il file arriva da fuori: niente marcatori HTML nei testi
-            const f = JSON.parse(await e.target.files[0].text(), (k, v) => typeof v === 'string' ? v.replace(/[<>]/g, '') : v);
+            // il file arriva da fuori: testi ripuliti
+            const f = mjParse(await e.target.files[0].text());
             if (f.majoraProject !== 1 || !f.data || !f.data.state) throw new Error('formato');
             const p = { id: newId(), client: f.client || 'Cliente', phone: '', name: 'Da Majora Casa', notes: f.note || '', updated: new Date().toISOString(), data: f.data };
             projects.push(p); await put('progetti', projects); openProject = p.id;
@@ -133,7 +142,7 @@
   };
   function linesFromProject() {
     const out = new Map();
-    projectData().rooms.forEach(r => ((r.data && r.data.items) || []).forEach(i => {
+    projectData().rooms.forEach(r => ((r.data && r.data.items) || []).filter(i => !mjShapes.isColumn(i)).forEach(i => {
       const c = catalog.find(p => p.id === i.id);
       const dims = `${i.w}×${i.d}×${i.h} cm`, price = Number((c && c.price) || i.price) || 0, key = i.id + dims;
       if (out.has(key)) out.get(key).qty++; else out.set(key, { desc: i.name, dims, qty: 1, price });
@@ -256,7 +265,7 @@
     });
     $('#rf').onchange = async e => {
       let d;
-      try { d = JSON.parse(await e.target.files[0].text()); } catch (x) { d = null; }
+      try { d = mjParse(await e.target.files[0].text()); } catch (x) { d = null; }
       if (!d || d.majora !== 1) return alert('Questo file non è una copia di Majora Planner.');
       if (!confirm('Sostituire tutti i dati attuali con quelli della copia?')) return;
       for (const k of ['progetti', 'preventivi', 'catalogo', 'impostazioni']) await put(k, d[k]);

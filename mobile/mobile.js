@@ -77,6 +77,8 @@
       add('Disegno', click('#mjBar [data-t=planner]'));
       [['clienti', 'Clienti e progetti'], ['preventivo', 'Preventivo'], ['catalogo', 'Catalogo'], ['impostazioni', 'Impostazioni']].forEach(([k, n]) => add(n, click(`#mjBar [data-t=${k}]`)));
       add(document.body.classList.contains('mj-rooms') ? 'Nascondi ambienti' : 'Ambienti', () => { click('#mjBar [data-t=planner]')(); document.body.classList.toggle('mj-rooms'); });
+      add('Angoli curvi e colonne', () => { click('#mjBar [data-t=planner]')(); $('#mjExtra [data-a=shapes]').click(); });
+      add(window.mjNight.on ? 'Modalità giorno' : 'Modalità notte', () => window.mjNight.toggle());
       add('Aiuto', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' })));
       sheet.innerHTML = '';
       items.forEach(x => { const b = document.createElement('button'); b.textContent = x.text; if (x.main) b.className = 'main'; b.onclick = () => { closeSheets(); x.run(); }; sheet.append(b); });

@@ -1,0 +1,21 @@
+.mj-group { grid-column: 1 / -1; width: 100%; flex-basis: 100%; margin: 8px 0 2px; font: 700 11px Manrope, sans-serif; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+.furn.mj-column .flabel { display: none; }
+.mj-shapes h3 { margin: 12px 0 8px; font: 700 13px Manrope, sans-serif; }
+.mj-shapes .corners { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+body .mj-shapes .corners button { height: 36px; border: 0; border-radius: 10px; background: var(--soft, #ecebe7); color: var(--ink, #1c1b19); font: 700 12.5px Manrope, sans-serif; cursor: pointer; }
+body .mj-shapes .corners button.on { background: #a4161d; color: #fff; }
+.mj-shapes .radius { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 600 12.5px Manrope, sans-serif; }
+.mj-shapes .radius input { flex: 1; accent-color: #a4161d; }
+.mj-shapes output { min-width: 52px; text-align: right; }
+#mjShapesBox { position: fixed; z-index: 100010; right: 16px; top: 64px; width: 300px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 4px 16px 16px; background: #fff; color: #1c1b19; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+#mjShapesBox .x { position: absolute; right: 8px; top: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; color: inherit; }
+#mjExtra { position: fixed; z-index: 99995; right: 136px; top: 62px; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(30,31,35,.94); box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+body #mjExtra button { border: 0; border-radius: 10px; padding: 8px 14px; background: none; color: #f3efe8; font: 700 12.5px Manrope, sans-serif; cursor: pointer; white-space: nowrap; }
+body #mjExtra button.on { background: #a4161d; }
+body.mj-night #plannerStage { filter: brightness(.62) saturate(.85); }
+body.mj-night #plannerCanvasWrap { background: #101216 !important; }
+body.mj-night.c-3d #plannerStage, body.mj-night #plannerStage:has(.room-3d) { filter: none; }
+#mjView ~ * .mj-group { color: inherit; }
+body .dim-svg .dim-sub { fill: #5d5a55 !important; stroke: none !important; font: 600 11px Manrope, sans-serif !important; }
+body.mj-compact #mjExtra { display: none; }
+#mjExtra[hidden] { display: none; }

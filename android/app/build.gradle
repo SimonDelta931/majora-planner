@@ -7,8 +7,8 @@ android {
         applicationId 'it.majora.planner'
         minSdk 26
         targetSdk 35
-        versionCode 7
-        versionName '2.0.0'
+        versionCode 8
+        versionName '2.1.0'
     }
     flavorDimensions 'app'
     productFlavors {
@@ -16,5 +16,7 @@ android {
         casa { dimension 'app'; applicationId 'it.majora.casa'; manifestPlaceholders = [nome: 'Majora Casa'] }
         pro { dimension 'app'; manifestPlaceholders = [nome: 'Majora Pro'] }
     }
+    // l'app distribuita non deve essere ispezionabile dal computer (la firma resta la stessa, gli aggiornamenti funzionano)
+    buildTypes { debug { debuggable false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

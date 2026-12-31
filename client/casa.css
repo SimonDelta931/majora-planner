@@ -1,4 +1,4 @@
-body.casa { --ac: #a4161d; --ink: #1c1b19; --mute: #77736c; --line: #e8e4dd; --soft: #f3f1ec; --paper: #fff; --tab: 58px; margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; font-family: Manrope, system-ui, sans-serif; color: var(--ink); }
+body.casa { --ac: #a4161d; --ink: #1c1b19; --mute: #77736c; --line: #e8e4dd; --soft: #f3f1ec; --paper: #fff; --tab: calc(58px + env(safe-area-inset-bottom)); margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; font-family: Manrope, system-ui, sans-serif; color: var(--ink); }
 /* del sito resta solo il disegno, a tutto schermo */
 body.casa #planner.planner-page.open { top: 0 !important; height: 100dvh !important; padding: 0 !important; overflow: hidden !important; transform: none !important; background: #eeece7 !important; }
 body.casa #planner .planner-page-topbar, body.casa #planner .section-head, body.casa #planner .planner-sidebar, body.casa #roundTools, body.casa #panelToggle, body.casa #fitRoomPill, body.casa #mobileBar, body.casa #pricePill,
@@ -14,15 +14,15 @@ body.casa button { font: inherit; color: inherit; cursor: pointer; border: 0; ba
 body.casa button:active { transform: scale(.97); }
 body.casa svg.i, body.casa #cTop svg, body.casa #cTabs svg, body.casa #cSheet header svg, body.casa #cPill svg { width: 21px; height: 21px; }
 
-#cTop { position: fixed; z-index: 100005; left: 10px; right: 10px; top: 10px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#cTop { position: fixed; z-index: 100005; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
 #cTop > * { pointer-events: auto; }
 #cTop img { width: 36px; height: 36px; border-radius: 11px; margin-right: auto; }
 #cTop .seg { display: flex; padding: 3px; background: var(--paper); border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.09); }
 body.casa #cTop .seg button { padding: 5px 14px; border-radius: 17px; font-size: 12.5px; font-weight: 700; color: var(--mute); }
-body.casa #cTop .seg button.on { background: var(--ink); color: #fff; }
+body.casa #cTop .seg button.on { background: var(--ink); color: var(--paper); }
 body.casa #cTop .ico { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,.09); }
 
-#cTabs { position: fixed; z-index: 100003; left: 0; right: 0; bottom: 0; height: var(--tab); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+#cTabs { position: fixed; z-index: 100003; left: 0; right: 0; bottom: 0; height: var(--tab); box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 body.casa #cTabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--mute); }
 body.casa #cTabs button.on { color: var(--ac); }
 
@@ -43,7 +43,7 @@ body.casa #cSheet header .ico svg { width: 15px; height: 15px; }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 body.casa .chips button { flex: none; padding: 7px 12px; border-radius: 18px; background: var(--soft); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .chips small { display: block; font-weight: 500; font-size: 10.5px; color: var(--mute); }
-body.casa .chips button.on { background: var(--ink); color: #fff; }
+body.casa .chips button.on { background: var(--ink); color: var(--paper); }
 
 body.casa #cSheet .field { display: block; width: 100%; box-sizing: border-box; height: 42px; margin: 0 0 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: var(--soft); color: var(--ink); font: 500 16px Manrope, sans-serif; outline: none; -webkit-appearance: none; }
 body.casa #cSheet .field:focus { background: var(--paper); border-color: var(--ink); }
@@ -75,10 +75,15 @@ body.casa .card { display: flex; flex-direction: column; text-align: left; min-w
 .card b { font-size: 12.5px; line-height: 1.25; }
 .card small { font-size: 11px; color: var(--mute); }
 
-.swatches { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 3px 3px 6px; }
-body.casa .swatches button { flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
-body.casa .swatches button.on { outline: 2px solid var(--ink); outline-offset: 2px; }
-
+.items .stick, .t-style .stick { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-bottom: 8px; }
+#cSheet .c-body.t-style { padding-top: 0; }
+.seg.two-way { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; margin-bottom: 8px; background: var(--soft); border-radius: 12px; }
+body.casa .seg.two-way button { height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--mute); }
+body.casa .seg.two-way button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 8px; padding: 2px; }
+body.casa .mats button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; font-size: 10.5px; line-height: 1.2; font-weight: 600; text-align: center; }
+.mats i { width: 100%; aspect-ratio: 1; border-radius: 14px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(128,128,128,.3); }
+body.casa .mats button.on i { outline: 2.5px solid var(--ac); outline-offset: 2px; }
 #cPill { position: fixed; z-index: 100000; left: 50%; bottom: calc(var(--tab) + 10px); translate: -50% 0; width: min(360px, calc(100vw - 20px)); box-sizing: border-box; padding: 8px 10px; background: var(--paper); border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: none; }
 .c-sel:not(.c-open) #cPill { display: block; }
 #cPill p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 4px 6px; font-size: 13px; }
@@ -86,18 +91,18 @@ body.casa .swatches button.on { outline: 2px solid var(--ink); outline-offset: 2
 #cPill small { color: var(--mute); white-space: nowrap; }
 #cPill .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 body.casa #cPill .acts button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: var(--soft); font-size: 10.5px; font-weight: 700; }
-body.casa #cPill .acts button.on { background: var(--ink); color: #fff; }
+body.casa #cPill .acts button.on { background: var(--ink); color: var(--paper); }
 body.casa #cPill svg { width: 18px; height: 18px; }
 #cPill .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 #cPill .sizes label { display: flex; align-items: center; gap: 8px; background: var(--soft); border-radius: 10px; padding: 0 10px; font-size: 11.5px; color: var(--mute); }
 body.casa #cPill input { width: 100%; min-width: 0; height: 36px; border: 0; background: none; text-align: right; font: 700 16px Manrope, sans-serif; color: var(--ink); outline: none; }
 
-#cToast { position: fixed; z-index: 100004; left: 50%; top: 56px; translate: -50% 0; max-width: 88vw; width: max-content; padding: 8px 14px; border-radius: 20px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center; }
+#cToast { position: fixed; z-index: 100004; left: 50%; top: 56px; translate: -50% 0; max-width: 88vw; width: max-content; padding: 8px 14px; border-radius: 20px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center; }
 #cToast.on { opacity: 1; }
 
 /* schermi larghi e telefono in orizzontale: il pannello sta di lato */
 @media (min-width: 700px), (max-height: 520px) {
-  body.casa { --tab: 52px; }
+  body.casa { --tab: calc(52px + env(safe-area-inset-bottom)); }
   #cSheet { left: auto; right: 10px; width: 340px; bottom: calc(var(--tab) + 8px); border-radius: 18px; max-height: calc(100dvh - var(--tab) - 70px); }
   #cSheet .c-body.t-items { height: calc(100dvh - var(--tab) - 130px); }
   #cShade { background: none; }
@@ -112,3 +117,12 @@ body.casa #cPill input { width: 100%; min-width: 0; height: 36px; border: 0; bac
 }
 body.casa .dim-svg .dim-sub { fill: var(--mute) !important; stroke: none !important; font: 600 11px Manrope, sans-serif !important; }
 @media (min-width: 700px), (max-height: 520px) { body.casa.c-open #cTop { right: 360px; } }
+body.casa.mj-night { --ink: #f1ede6; --mute: #9d9a94; --line: #34353a; --soft: #2b2c31; --paper: #1d1e22; color-scheme: dark; }
+body.casa.mj-night #planner.planner-page.open, body.casa.mj-night #plannerCanvasWrap { background: #101216 !important; }
+body.casa.mj-night .card img { mix-blend-mode: normal; background: #e9e6e0; }
+body.casa.mj-night #cTop .ico[data-night] { background: var(--ac); color: #fff; }
+body.casa.mj-night .cta { color: #fff; }
+body.casa .dim-svg .dim-sub { fill: var(--mute) !important; }
+
+/* evita che la barra opaca faccia tagliare il canvas 3D (fascia nera in alto) */
+#cTabs{opacity:.995}

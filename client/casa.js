@@ -18,6 +18,7 @@
     copy: icon('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>'),
     size: icon('<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>'),
     trash: icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+    moon: icon('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
     x: icon('<path d="M6 6l12 12M18 6 6 18"/>')
   };
 
@@ -58,6 +59,7 @@
 
     // ---------- struttura ----------
     el('header', 'cTop', `<img src="icon.png" alt="Majora"><div class="seg"><button data-v="2d" class="on">Pianta</button><button data-v="3d">3D</button></div>
+      <button class="ico" data-night aria-label="Modalità notte">${I.moon}</button>
       <button class="ico" data-t="undo" aria-label="Annulla">${I.undo}</button><button class="ico" data-t="fit" aria-label="Centra">${I.fit}</button>`);
     el('nav', 'cTabs', [['room', I.room, 'Stanza'], ['items', I.sofa, 'Arredi'], ['style', I.paint, 'Colori'], ['project', I.send, 'Preventivo']].map(([k, i, t]) => `<button data-s="${k}">${i}<span>${t}</span></button>`).join(''));
     const shade = el('div', 'cShade'), sheet = el('section', 'cSheet', '<div class="grab"></div><header><h2></h2><button class="ico" data-close aria-label="Chiudi">' + I.x + '</button></header><div class="c-body"></div>');
@@ -90,7 +92,8 @@
       const step = (k, label, v) => `<div class="stepper" data-k="${k}"><label>${label}</label><div><button data-d="-10" aria-label="meno">−</button><input inputmode="numeric" value="${v}"><i>cm</i><button data-d="10" aria-label="più">+</button></div></div>`;
       body.innerHTML = `<div class="chips">${[['Camera', 300, 300], ['Camera grande', 400, 350], ['Soggiorno', 500, 400], ['Cucina', 350, 350], ['Cameretta', 300, 250]].map(([n, w, d]) => `<button data-p="${w},${d}">${n}<small>${w}×${d}</small></button>`).join('')}</div>
         ${step('w', 'Larghezza', W.value)}${step('d', 'Profondità', D.value)}
-        <div class="two"><button class="soft" data-m="door">+ Porta</button><button class="soft" data-m="window">+ Finestra</button></div>`;
+        <div class="two"><button class="soft" data-m="door">+ Porta</button><button class="soft" data-m="window">+ Finestra</button></div><div id="cShapes"></div>`;
+      mjShapes.controls($('#cShapes'));
       $$('[data-p]', body).forEach(b => b.onclick = () => { const [w, d] = b.dataset.p.split(','); setSize(W, w); setSize(D, d); panels.room(); });
       $$('.stepper', body).forEach(s => {
         const input = $('input', s), target = s.dataset.k === 'w' ? W : D;
@@ -129,20 +132,32 @@
       filter();
     };
 
-    // ---------- colori ----------
+    // ---------- colori e materiali ----------
+    let surface = 'wall', family = null;
+    const thumbs = new IntersectionObserver(list => list.forEach(x => { // le texture si disegnano solo quando si vedono
+      if (!x.isIntersecting) return;
+      const i = x.target.querySelector('i'), [key, n] = x.target.dataset.m.split(':'), url = materialDataURL(key, +n, 96);
+      if (url) i.style.backgroundImage = `url(${url})`;
+      thumbs.unobserve(x.target);
+    }), { root: body, rootMargin: '120px' });
     panels.style = () => {
-      const row = (title, key, list) => `<h3>${title} <em>${esc(list[state[key]]?.name)}</em></h3><div class="swatches">${list.map((m, i) => `<button data-${key}="${i}" class="${i === state[key] ? 'on' : ''}" aria-label="${esc(m.name)}" style="background:${esc(m.color)}"></button>`).join('')}</div>`;
-      body.innerHTML = row('Pavimento', 'floor', FLOOR_MATERIALS) + row('Pareti', 'wall', WALL_MATERIALS);
-      $$('.swatches button', body).forEach(b => {
-        const key = 'floor' in b.dataset ? 'floor' : 'wall', i = +b.dataset[key];
-        try { const url = materialDataURL(key, i, 96); if (url) b.style.background = `url(${url}) center/160%`; } catch (e) { /* resta il colore pieno */ }
-        b.onclick = () => { checkpoint(); state[key] = i; renderItems(); if (state.view === '3d') $('#view3d').click(); const top = body.scrollTop; panels.style(); body.scrollTop = top; };
+      thumbs.disconnect();
+      const list = surface === 'floor' ? FLOOR_MATERIALS : WALL_MATERIALS, families = [...new Set(list.map(m => m.group))];
+      if (!families.includes(family)) family = list[state[surface]]?.group || families[0];
+      body.innerHTML = `<div class="stick"><div class="seg two-way">${[['wall', 'Pareti'], ['floor', 'Pavimento']].map(([k, n]) => `<button data-k="${k}" class="${k === surface ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <div class="chips line">${families.map(f => `<button data-g="${esc(f)}" class="${f === family ? 'on' : ''}">${esc(f)}</button>`).join('')}</div></div>
+        <div class="mats">${list.map((m, i) => m.group !== family ? '' : `<button data-m="${surface}:${i}" class="${i === state[surface] ? 'on' : ''}"><i style="background-color:${esc(m.color)}"></i><span>${esc(m.name)}</span></button>`).join('')}</div>`;
+      $$('[data-k]', body).forEach(b => b.onclick = () => { surface = b.dataset.k; family = null; body.scrollTop = 0; panels.style(); });
+      $$('[data-g]', body).forEach(b => b.onclick = () => { family = b.dataset.g; body.scrollTop = 0; const x = $('.chips', body).scrollLeft; panels.style(); $('.chips', body).scrollLeft = x; });
+      $$('[data-m]', body).forEach(b => {
+        thumbs.observe(b);
+        b.onclick = () => { checkpoint(); state[surface] = +b.dataset.m.split(':')[1]; renderItems(); $$('.mats button', body).forEach(o => o.classList.toggle('on', o === b)); };
       });
     };
 
     // ---------- progetto e preventivo ----------
     const rooms = () => (projectData().rooms || []).map(r => r.data || r);
-    const counted = () => { const n = {}; rooms().forEach(r => (r.items || []).forEach(x => { const k = `${x.name} (${x.w}×${x.d} cm)`; n[k] = (n[k] || 0) + 1; })); return Object.entries(n); };
+    const counted = () => { const n = {}; rooms().forEach(r => (r.items || []).filter(x => !mjShapes.isColumn(x)).forEach(x => { const k = `${x.name} (${x.w}×${x.d} cm)`; n[k] = (n[k] || 0) + 1; })); return Object.entries(n); };
     function message() {
       const list = counted();
       return [`Buongiorno ${SHOP.name}, vorrei un preventivo${saved.name ? ' (sono ' + saved.name + ')' : ''}.`, '', `Stanza ${W.value}×${D.value} cm`, ...list.map(([k, n]) => `• ${n}× ${k}`), ...(saved.note ? ['', 'Note: ' + saved.note] : [])].join('\n');
@@ -157,8 +172,8 @@
       try { while (saved.queue.length) { const r = await fetch(url + '/v1/richieste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved.queue[0]) }); if (!r.ok) break; saved.queue.shift(); store.set(saved); } } catch (e) { /* riproverà al prossimo invio */ }
     }
     function load(text) {
-      // il file arriva da fuori: niente marcatori HTML nei testi
-      const f = JSON.parse(text, (k, v) => typeof v === 'string' ? v.replace(/[<>]/g, '') : v);
+      // il file arriva da fuori: testi ripuliti
+      const f = mjParse(text);
       if (f.majoraProject !== 1 || !f.data || !f.data.state) throw new Error('formato');
       checkpoint(); applyProjectData(f.data); saved.name = f.client || saved.name; saved.note = f.note || ''; close(); fit();
     }
@@ -227,7 +242,8 @@
     }
     $('#cTop').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.v) view(b.dataset.v);
+      if (b.hasAttribute('data-night')) mjNight.toggle();
+      else if (b.dataset.v) view(b.dataset.v);
       else if (b.dataset.t === 'undo') { undo2D(); if (state.view === '3d') render3D(); sync(); }
       else if (state.view === '3d') view('3d'); else fit();
     };
@@ -257,7 +273,7 @@
       pan.x += m.x - (n.left + fx * n.width); pan.y += m.y - (n.top + fy * n.height); applyPan();
       pinch = m;
     }, true);
-    addEventListener('pointerup', e => { fingers.delete(e.pointerId); }, true);
+    addEventListener('pointerup', e => { fingers.delete(e.pointerId); if (state.view === '3d') setTimeout(sync, 0); }, true);
     // se Android interrompe il tocco, il planner deve comunque lasciare il mobile
     addEventListener('pointercancel', e => { fingers.delete(e.pointerId); dispatchEvent(new PointerEvent('pointerup')); }, true);
     let size = [innerWidth, innerHeight], timer;
@@ -273,6 +289,7 @@
     setInterval(autosave, 3000); addEventListener('pointerup', () => setTimeout(autosave, 400)); addEventListener('pagehide', autosave);
     document.addEventListener('visibilitychange', autosave);
     if (!saved.seen) { saved.seen = true; store.set(saved); open('room'); }
+    mjNight.set(mjNight.on);
     window.mjCasa = { open, close, view, fit };
     document.documentElement.dataset.mjCasa = '1';
   }

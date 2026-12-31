@@ -11,10 +11,15 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
 
 /** Server locale (solo 127.0.0.1): serve il planner dal programma e salva i dati su disco. */
 public final class AppServer {
@@ -31,6 +36,9 @@ public final class AppServer {
     private final BiConsumer<String, byte[]> saver;
     private final Consumer<URI> opener;
     private HttpServer http;
+    /* Chiave nuova a ogni avvio: i dati li legge e scrive solo la finestra del programma. */
+    private final String key = newKey();
+    private static final String CSP = "script-src 'self' 'unsafe-hashes' 'sha256-wL9xjlsTxJ5mUx5JLapXjm+/6TLaFhdL4YC2lGk4u3U='; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'";
     Runnable fullscreen = () -> { };
 
     public AppServer(Store store, Path webDir, BiConsumer<String, byte[]> saver, Consumer<URI> opener) {
@@ -44,7 +52,20 @@ public final class AppServer {
         http = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 0);
         http.createContext("/", this::handle);
         http.start();
-        return "http://127.0.0.1:" + http.getAddress().getPort() + "/";
+        return "http://127.0.0.1:" + http.getAddress().getPort() + "/?k=" + key;
+    }
+
+    private static String newKey() {
+        byte[] b = new byte[24];
+        new SecureRandom().nextBytes(b);
+        return HexFormat.of().formatHex(b);
+    }
+
+    private boolean trusted(HttpExchange x) {
+        for (String header : x.getRequestHeaders().getOrDefault("Cookie", List.of()))
+            for (String c : header.split(";"))
+                if (MessageDigest.isEqual(c.trim().getBytes(StandardCharsets.UTF_8), ("mjk=" + key).getBytes(StandardCharsets.UTF_8))) return true;
+        return false;
     }
 
     private void handle(HttpExchange x) throws IOException {
@@ -53,7 +74,12 @@ public final class AppServer {
             String host = x.getRequestHeaders().getFirst("Host");
             if (host == null || !host.equals("127.0.0.1:" + http.getAddress().getPort())) { send(x, 403, "text/plain", new byte[0]); return; }
             String path = x.getRequestURI().getPath();
-            if (path.startsWith("/desk/")) desk(x, path.substring(6));
+            if (path.equals("/") && ("k=" + key).equals(x.getRequestURI().getRawQuery()))
+                x.getResponseHeaders().add("Set-Cookie", "mjk=" + key + "; Path=/; HttpOnly; SameSite=Strict");
+            if (path.startsWith("/desk/")) {
+                if (trusted(x)) desk(x, path.substring(6));
+                else send(x, 403, "text/plain", new byte[0]);
+            }
             else file(x, path.equals("/") ? "index.html" : path.substring(1));
         } catch (Exception e) {
             e.printStackTrace();
@@ -95,8 +121,9 @@ public final class AppServer {
         if (body == null) { send(x, 404, "text/plain", new byte[0]); return; }
         if (rel.equals("index.html")) {
             String html = new String(body, StandardCharsets.UTF_8)
-                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n</head>")
-                    .replace("</body>", "<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/config.js\"></script>\n<script src=\"/desktop/sync.js\"></script>\n</body>");
+                    .replaceFirst("<body[^>]*>", "$0" + Matcher.quoteReplacement(new String(resource("/desktop/splash.html"), StandardCharsets.UTF_8)))
+                    .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/extra.css\">\n<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n</head>")
+                    .replace("</body>", "<script src=\"/desktop/shell.js\"></script>\n<script src=\"/desktop/materials.js\"></script>\n<script src=\"/desktop/shapes.js\"></script>\n<script src=\"/desktop/night.js\"></script>\n<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/config.js\"></script>\n<script src=\"/desktop/sync.js\"></script>\n<script src=\"/desktop/pro.js\"></script>\n</body>");
             body = html.getBytes(StandardCharsets.UTF_8);
         }
         String ext = rel.substring(rel.lastIndexOf('.') + 1);
@@ -118,6 +145,8 @@ public final class AppServer {
     private static void send(HttpExchange x, int code, String type, byte[] body) throws IOException {
         x.getResponseHeaders().set("Content-Type", type);
         x.getResponseHeaders().set("Cache-Control", "no-store");
+        x.getResponseHeaders().set("Content-Security-Policy", CSP);
+        x.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         x.sendResponseHeaders(code, body.length == 0 ? -1 : body.length);
         if (body.length > 0) x.getResponseBody().write(body);
     }

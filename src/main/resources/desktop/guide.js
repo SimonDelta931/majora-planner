@@ -155,7 +155,7 @@
       <h3>Salvataggio</h3><div class="row">${chk('autosave', 'Salvataggio automatico del lavoro')}${sel('every', 'Ogni', [[5, '5 secondi'], [10, '10 secondi'], [30, '30 secondi'], [60, '1 minuto']])}${chk('reopen', 'All’avvio riapri l’ultimo lavoro')}</div>
       <div class="row"><button id="mjDefaults">Ripristina preferenze predefinite</button></div>
       <h3>Tasti rapidi</h3><table>${KEYS.map(k => `<tr><td><b>${k[0]}</b></td><td>${k[1]}</td></tr>`).join('')}</table>
-      <h3>Informazioni</h3><p>Majora Planner 2.0.0 · I dati restano su questo dispositivo.</p>`;
+      <h3>Informazioni</h3><p>Majora Planner 2.1.0 · I dati restano su questo dispositivo.</p>`;
     view.append(box);
     const apply = () => { studio.applyPrefs(); savePrefs(); schedule(); };
     box.querySelectorAll('[data-pref]').forEach(i => i.onchange = () => {

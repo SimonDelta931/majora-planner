@@ -1,0 +1,20 @@
+<style>
+header.site, footer.site, .mnav, .wa-fab, .skip-link, main > section:not(#planner), .ck-banner { display: none !important; }
+html, body { background: #17181b; }
+#mjSplash { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(circle at 50% 42%, #2a2326, #17181b 70%); color: #f3efe8; font-family: Manrope, system-ui, sans-serif; transition: opacity .45s; }
+#mjSplash.out { opacity: 0; pointer-events: none; }
+#mjSplash svg { width: 132px; height: 132px; fill: none; stroke: #f3efe8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#mjSplash path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mjDraw .9s ease forwards; }
+#mjSplash path:nth-child(2) { animation-delay: .25s; }
+#mjSplash path:nth-child(3) { stroke: #d6363c; animation-delay: .55s; }
+#mjSplash b { font-size: 27px; font-weight: 800; letter-spacing: .34em; margin-right: -.34em; animation: mjUp .6s .5s both; }
+#mjSplash i { width: 110px; height: 3px; border-radius: 2px; overflow: hidden; background: #3a3b40; }
+#mjSplash i::after { content: ''; display: block; width: 40%; height: 100%; background: #d6363c; animation: mjRun 1s ease-in-out infinite; }
+@keyframes mjDraw { to { stroke-dashoffset: 0; } }
+@keyframes mjUp { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mjRun { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+</style>
+<div id="mjSplash" role="status" aria-label="Apertura di Majora">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100" d="M12 44 50 14l38 30"/><path pathLength="100" d="M20 40v44h60V40"/><path pathLength="100" d="M30 84V66a5 5 0 0 1 5-5h30a5 5 0 0 1 5 5v18M30 72h40"/></svg>
+  <b>MAJORA</b><i></i>
+</div>
