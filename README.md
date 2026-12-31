@@ -40,7 +40,9 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - Gli APK non sono ispezionabili; restano firmati con la chiave di prova: per distribuirli sugli store serve una firma di rilascio
 
 ## iPhone
-Non c'è ancora un'app iOS. La versione web per telefono (`python3 mobile/build_www.py --casa cartella`) è predisposta per Safari (tacca, "Aggiungi a Home"), ma va pubblicata su un indirizzo https e **non è stata provata su un iPhone**. Per l'App Store servono un account Apple Developer (a pagamento, annuale) e un involucro nativo compilato su Mac.
+Non c'è ancora un'app iOS. La versione web di Majora Casa è pubblicata da GitHub Pages (workflow `web.yml`, ramo `gh-pages`): https://simondelta931.github.io/majora-planner/
+
+Sull'iPhone: aprire l'indirizzo in Safari → Condividi → "Aggiungi a Home". Provata con il motore WebKit su computer, **non su un iPhone vero**. Per l'App Store servono un account Apple Developer (a pagamento, annuale) e un involucro nativo compilato su Mac.
 
 ## Telefono e tablet
 - APK: `python3 mobile/build_www.py --casa && python3 mobile/build_www.py && gradle -p android assembleDebug`

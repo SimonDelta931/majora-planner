@@ -1,0 +1,20 @@
+name: Versione web Majora Casa (iPhone)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  pagine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 mobile/build_www.py --casa "$RUNNER_TEMP/sito" && touch "$RUNNER_TEMP/sito/.nojekyll"
+      # il ramo gh-pages contiene solo il sito pronto: ogni volta si riscrive
+      - run: |
+          cd "$RUNNER_TEMP/sito"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Sito da $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" gh-pages

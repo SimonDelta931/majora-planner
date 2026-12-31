@@ -58,11 +58,18 @@ i = page.rindex("</body>")
     "background_color": "#181a1e", "theme_color": "#181a1e",
     "icons": [{"src": "icon.png", "sizes": "256x256", "type": "image/png"}]}), encoding="utf-8")
 files = ["./"] + sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+# Subito in memoria solo il programma; le foto dei mobili si aggiungono man mano che si guardano
+core = [f for f in files if not f.startswith("assets/") or f.startswith("assets/fonts/")]
+stamp = hashlib.sha256()
+for p in sorted(out.rglob("*")):
+    if p.is_file():
+        stamp.update(p.read_bytes())
 (out / "sw.js").write_text(
-    "const C = 'majora-2.1.0', F = " + json.dumps(files) + ";\n"
+    f"const C = 'majora-{stamp.hexdigest()[:12]}', F = " + json.dumps(core) + ";\n"
     "self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F))));\n"
-    "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n))))));\n"
-    "self.addEventListener('fetch', e => e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))));\n",
+    "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('majora-') && n !== C).map(n => caches.delete(n))))));\n"
+    "self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;\n"
+    "  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) { const copy = n.clone(); caches.open(C).then(c => c.put(e.request, copy)); } return n; }))); });\n",
     encoding="utf-8")
 # icona dell'app Android
 res = root / "android/app/src/main/res/drawable-nodpi"
