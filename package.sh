@@ -14,7 +14,7 @@ case "$(uname -s)" in
           for p in sun.awt sun.lwawt sun.lwawt.macosx; do OPTS+=(--java-options "--add-opens=java.desktop/$p=ALL-UNNAMED"); done ;;
   *)      TYPE=exe; EXTRA=(--icon packaging/majora.ico --win-shortcut --win-menu --win-per-user-install --win-dir-chooser) ;;
 esac
-jpackage --type "$TYPE" --name "Majora Planner" --app-version 2.1.0 --vendor Majora \
-  --input target/app --main-jar majora-planner-2.1.0.jar --main-class it.majora.planner.Main \
+jpackage --type "$TYPE" --name "Majora Planner" --app-version 2.2.0 --vendor Majora \
+  --input target/app --main-jar majora-planner-2.2.0.jar --main-class it.majora.planner.Main \
   --add-modules java.base,java.desktop,java.logging,jdk.httpserver,jdk.unsupported \
   "${OPTS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} --dest target/installer

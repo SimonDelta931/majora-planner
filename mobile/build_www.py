@@ -20,16 +20,16 @@ if casa:
     (out / "casa").mkdir()
     for f in ("casa.js", "casa.css"):
         shutil.copy(root / "client" / f, out / "casa" / f)
-    for f in ("config.js", "shell.js", "materials.js", "shapes.js", "night.js", "extra.css"):
+    for f in ("config.js", "shell.js", "materials.js", "shapes.js", "night.js", "extra.css", "update.js"):
         shutil.copy(desk / f, out / "casa" / f)
     head = '<link rel="stylesheet" href="casa/extra.css">\n<link rel="stylesheet" href="casa/casa.css">\n'
-    body = "".join(f'<script src="casa/{n}.js"></script>\n' for n in ("shell", "materials", "shapes", "night", "config", "casa"))
+    body = "".join(f'<script src="casa/{n}.js"></script>\n' for n in ("shell", "materials", "shapes", "night", "config", "casa", "update"))
 else:
     shutil.copytree(root / "src/main/resources/desktop", out / "desktop")
     for name in ("mobile.js", "mobile.css"):
         shutil.copy(root / "mobile" / name, out / "desktop" / name)
     head = "".join(f'<link rel="stylesheet" href="desktop/{n}.css">\n' for n in ("extra", "desktop", "studio", "guide", "mobile"))
-    body = "".join(f'<script src="desktop/{n}.js"></script>\n' for n in ("shell", "materials", "shapes", "night", "mobile", "desktop", "studio", "guide", "config", "sync", "pro"))
+    body = "".join(f'<script src="desktop/{n}.js"></script>\n' for n in ("shell", "materials", "shapes", "night", "mobile", "desktop", "studio", "guide", "config", "sync", "pro", "update"))
 head += ('<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icon.png">\n'
          '<meta name="apple-mobile-web-app-capable" content="yes">\n'
          '<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
@@ -66,8 +66,8 @@ for p in sorted(out.rglob("*")):
         stamp.update(p.read_bytes())
 (out / "sw.js").write_text(
     f"const C = 'majora-{stamp.hexdigest()[:12]}', F = " + json.dumps(core) + ";\n"
-    "self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F))));\n"
-    "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('majora-') && n !== C).map(n => caches.delete(n))))));\n"
+    "self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' }))))); });\n"
+    "self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('majora-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));\n"
     "self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;\n"
     "  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) { const copy = n.clone(); caches.open(C).then(c => c.put(e.request, copy)); } return n; }))); });\n",
     encoding="utf-8")

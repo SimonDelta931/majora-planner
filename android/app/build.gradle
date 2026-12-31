@@ -7,14 +7,26 @@ android {
         applicationId 'it.majora.planner'
         minSdk 26
         targetSdk 35
-        versionCode 8
-        versionName '2.1.0'
+        versionCode 9
+        versionName '2.2.0'
     }
     flavorDimensions 'app'
     productFlavors {
         // casa: l'app per i clienti. pro: quella del negozio e dei progettisti (stesso id di prima, i dati restano)
         casa { dimension 'app'; applicationId 'it.majora.casa'; manifestPlaceholders = [nome: 'Majora Casa'] }
         pro { dimension 'app'; manifestPlaceholders = [nome: 'Majora Pro'] }
+    }
+    // firma fissa di Majora (mai nel repo: arriva dai "secrets" di GitHub), così gli aggiornamenti si installano sopra
+    if (System.getenv('MJ_FIRMA')) {
+        signingConfigs {
+            debug {
+                storeFile file(System.getenv('MJ_FIRMA'))
+                storeType 'pkcs12'
+                storePassword System.getenv('MJ_FIRMA_PASSWORD')
+                keyAlias 'majora'
+                keyPassword System.getenv('MJ_FIRMA_PASSWORD')
+            }
+        }
     }
     // l'app distribuita non deve essere ispezionabile dal computer (la firma resta la stessa, gli aggiornamenti funzionano)
     buildTypes { debug { debuggable false } }

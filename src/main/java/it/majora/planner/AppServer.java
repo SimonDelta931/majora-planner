@@ -123,7 +123,7 @@ public final class AppServer {
             String html = new String(body, StandardCharsets.UTF_8)
                     .replaceFirst("<body[^>]*>", "$0" + Matcher.quoteReplacement(new String(resource("/desktop/splash.html"), StandardCharsets.UTF_8)))
                     .replace("</head>", "<link rel=\"stylesheet\" href=\"/desktop/extra.css\">\n<link rel=\"stylesheet\" href=\"/desktop/desktop.css\">\n<link rel=\"stylesheet\" href=\"/desktop/studio.css\">\n<link rel=\"stylesheet\" href=\"/desktop/guide.css\">\n</head>")
-                    .replace("</body>", "<script src=\"/desktop/shell.js\"></script>\n<script src=\"/desktop/materials.js\"></script>\n<script src=\"/desktop/shapes.js\"></script>\n<script src=\"/desktop/night.js\"></script>\n<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/config.js\"></script>\n<script src=\"/desktop/sync.js\"></script>\n<script src=\"/desktop/pro.js\"></script>\n</body>");
+                    .replace("</body>", "<script src=\"/desktop/shell.js\"></script>\n<script src=\"/desktop/materials.js\"></script>\n<script src=\"/desktop/shapes.js\"></script>\n<script src=\"/desktop/night.js\"></script>\n<script src=\"/desktop/desktop.js\"></script>\n<script src=\"/desktop/studio.js\"></script>\n<script src=\"/desktop/guide.js\"></script>\n<script src=\"/desktop/config.js\"></script>\n<script src=\"/desktop/sync.js\"></script>\n<script src=\"/desktop/pro.js\"></script>\n<script src=\"/desktop/update.js\"></script>\n</body>");
             body = html.getBytes(StandardCharsets.UTF_8);
         }
         String ext = rel.substring(rel.lastIndexOf('.') + 1);

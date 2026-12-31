@@ -27,6 +27,11 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - **Majora Pro** (negozio e progettisti): il programma per Windows, Mac e Linux descritto sopra, con CAD, archivio, preventivi e catalogo. C'è anche l'APK per tablet e telefono.
 - **Majora Casa** (clienti): app Android semplice, in `client/`. Stanza, Arredi, Colori, Preventivo su WhatsApp, PDF. Con "Invia a un progettista" crea un file `.majora`, che in Pro si apre da Clienti e progetti → "Apri progetto di un cliente".
 
+## Aggiornamenti (dalla 2.2)
+- Le app installate avvisano quando c'è una versione nuova, con il pulsante "Scarica"; la versione web si aggiorna da sola
+- Gli APK hanno una firma fissa (secret `FIRMA_BASE64` e `FIRMA_PASSWORD`; la chiave non sta nel repo e va conservata). Chi ha una versione fino alla 2.1 deve salvare i progetti, disinstallare e reinstallare **una sola volta**
+- Per pubblicare: alzare il numero di versione (`pom.xml`, `package.sh`, `android/app/build.gradle`, `update.js`, `guide.js`) e fare push
+
 ## Novità 2.1
 - All'avvio si entra subito nel planner (schermata animata), senza mai vedere il sito
 - Molti più pavimenti e pareti, divisi per materiale: parquet, marmo, gres e pietra, maioliche, resine; tinte, intonaci, carta da parati, legno, pietra e mattoni, piastrelle
@@ -37,7 +42,7 @@ Il planner del sito in un programma Java con Chromium integrato (JCEF). Funziona
 - Il server interno del programma risponde solo su questo computer, e i dati li legge e scrive solo la finestra del programma (chiave nuova a ogni avvio)
 - Nelle pagine girano solo gli script dell'app (Content-Security-Policy)
 - I testi di file `.majora`, copie di sicurezza e catalogo scaricato vengono ripuliti prima di usarli
-- Gli APK non sono ispezionabili; restano firmati con la chiave di prova: per distribuirli sugli store serve una firma di rilascio
+- Gli APK non sono ispezionabili; sono firmati con la chiave di Majora
 
 ## iPhone
 Non c'è ancora un'app iOS. La versione web di Majora Casa è pubblicata da GitHub Pages (workflow `web.yml`, ramo `gh-pages`): https://simondelta931.github.io/majora-planner/

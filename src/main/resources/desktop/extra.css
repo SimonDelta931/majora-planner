@@ -19,3 +19,8 @@ body.mj-night.c-3d #plannerStage, body.mj-night #plannerStage:has(.room-3d) { fi
 body .dim-svg .dim-sub { fill: #5d5a55 !important; stroke: none !important; font: 600 11px Manrope, sans-serif !important; }
 body.mj-compact #mjExtra { display: none; }
 #mjExtra[hidden] { display: none; }
+
+/* avviso di nuova versione */
+#mjUpdate{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top, 0px) + 64px);z-index:2147483000;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#17181b;color:#fff;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#mjUpdate button{border:0;border-radius:999px;min-height:36px;padding:0 14px;font:inherit;cursor:pointer;background:#fff;color:#17181b}
+#mjUpdate button:last-child{background:transparent;color:#fff;padding:0 10px}

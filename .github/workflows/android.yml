@@ -14,14 +14,29 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.11.1' }
-      # stessa firma a ogni build, così l'app si aggiorna sopra quella installata
-      - uses: actions/cache@v5
-        with: { path: ~/.android/debug.keystore, key: majora-debug-keystore }
+      # sempre la stessa firma: senza, Android rifiuta l'aggiornamento
+      - name: Prepara la firma
+        env:
+          B64: ${{ secrets.FIRMA_BASE64 }}
+          PW: ${{ secrets.FIRMA_PASSWORD }}
+        run: |
+          if [ -z "$B64" ] || [ -z "$PW" ]; then echo "::error::Mancano i secret FIRMA_BASE64 e FIRMA_PASSWORD"; exit 1; fi
+          printf '%s' "$B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/firma.p12"
+          echo "MJ_FIRMA=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
       - run: python3 mobile/build_www.py --casa && python3 mobile/build_www.py
       - run: gradle -p android assembleDebug --no-daemon
+        env:
+          MJ_FIRMA_PASSWORD: ${{ secrets.FIRMA_PASSWORD }}
       - run: |
           cp android/app/build/outputs/apk/casa/debug/app-casa-debug.apk MajoraCasa.apk
           cp android/app/build/outputs/apk/pro/debug/app-pro-debug.apk MajoraPro.apk
+      - name: Controlla la firma
+        run: |
+          firma=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          for f in MajoraCasa.apk MajoraPro.apk; do
+            "$firma" verify --print-certs "$f" | grep -qi 31f65ba06f5585b04ed50974370e424a4b53adbeffa0634b8b6436dacbc6082e \
+              || { echo "::error::$f non ha la firma di Majora"; exit 1; }
+          done
       - uses: actions/upload-artifact@v6
         with: { name: MajoraCasa-Android-clienti, path: MajoraCasa.apk, if-no-files-found: error }
       - uses: actions/upload-artifact@v6
