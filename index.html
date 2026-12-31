@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="it">
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-hashes' 'sha256-pU5ciNsNz8trGeFaZYwA3MK+NfR8vnkixsOLxf9KswY=' 'sha256-wL9xjlsTxJ5mUx5JLapXjm+/6TLaFhdL4YC2lGk4u3U='; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Majora Arredamenti a Canicattì | Arredo su misura in Sicilia</title>
+<meta name="description" content="Majora Arredamenti a Canicattì (AG): cucine, camere, soggiorni e camerette su misura per tutta la Sicilia. Progetta la tua stanza online con il configuratore 2D/3D gratuito. Si riceve su appuntamento.">
+<link rel="canonical" href="https://majorawebsite.vercel.app/">
+<meta name="keywords" content="arredamenti Canicattì, mobili Sicilia, cucine, camere da letto, soggiorni, camerette, progettazione stanza online">
+<meta name="author" content="Majora Arredamenti">
+<meta name="theme-color" content="#9C1D24">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FurnitureStore","name":"Majora Arredamenti","image":"https://majorawebsite.vercel.app/assets/021.webp","url":"https://majorawebsite.vercel.app/","telephone":"+393279813640","email":"majorarredamenti@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Via San Giovanni Bosco 37","postalCode":"92024","addressLocality":"Canicattì","addressRegion":"AG","addressCountry":"IT"},"areaServed":"Sicilia","description":"Arredamenti su misura a Canicattì: si riceve solo su appuntamento."}
+</script>
+<!-- Condivisione social (Facebook/WhatsApp con og:*, X/Twitter con twitter:*) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Majora">
+<meta property="og:title" content="Majora Arredamenti a Canicattì | Arredo su misura in Sicilia">
+<meta property="og:description" content="Majora Arredamenti a Canicattì (AG): cucine, camere, soggiorni e camerette su misura per tutta la Sicilia. Progetta la tua stanza online con il configuratore 2D/3D gratuito. Si riceve su appuntamento.">
+<meta property="og:url" content="https://majorawebsite.vercel.app/">
+<meta property="og:image" content="https://majorawebsite.vercel.app/assets/021.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Majora Arredamenti a Canicattì | Arredo su misura in Sicilia">
+<meta name="twitter:description" content="Majora Arredamenti a Canicattì (AG): cucine, camere, soggiorni e camerette su misura per tutta la Sicilia. Progetta la tua stanza online con il configuratore 2D/3D gratuito. Si riceve su appuntamento.">
+<meta name="twitter:image" content="https://majorawebsite.vercel.app/assets/021.webp">
+<!-- Icona del sito: una "M" bianca su sfondo rosso Majora, disegnata al volo (nessun file immagine da gestire) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239C1D24'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='600' fill='%23FBFAF7' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Fogli di stile: l'ordine è importante (le regole più in basso vincono su quelle più in alto) -->
+<link rel="stylesheet" href="css/bundle.min.css">
+<link rel="stylesheet" href="casa/extra.css">
+<link rel="stylesheet" href="casa/casa.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Majora Casa">
+</head>
+<body><style>
+header.site, footer.site, .mnav, .wa-fab, .skip-link, main > section:not(#planner), .ck-banner { display: none !important; }
+html, body { background: #17181b; }
+#mjSplash { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(circle at 50% 42%, #2a2326, #17181b 70%); color: #f3efe8; font-family: Manrope, system-ui, sans-serif; transition: opacity .45s; }
+#mjSplash.out { opacity: 0; pointer-events: none; }
+#mjSplash svg { width: 132px; height: 132px; fill: none; stroke: #f3efe8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#mjSplash path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mjDraw .9s ease forwards; }
+#mjSplash path:nth-child(2) { animation-delay: .25s; }
+#mjSplash path:nth-child(3) { stroke: #d6363c; animation-delay: .55s; }
+#mjSplash b { font-size: 27px; font-weight: 800; letter-spacing: .34em; margin-right: -.34em; animation: mjUp .6s .5s both; }
+#mjSplash i { width: 110px; height: 3px; border-radius: 2px; overflow: hidden; background: #3a3b40; }
+#mjSplash i::after { content: ''; display: block; width: 40%; height: 100%; background: #d6363c; animation: mjRun 1s ease-in-out infinite; }
+@keyframes mjDraw { to { stroke-dashoffset: 0; } }
+@keyframes mjUp { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mjRun { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+</style>
+<div id="mjSplash" role="status" aria-label="Apertura di Majora">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100" d="M12 44 50 14l38 30"/><path pathLength="100" d="M20 40v44h60V40"/><path pathLength="100" d="M30 84V66a5 5 0 0 1 5-5h30a5 5 0 0 1 5 5v18M30 72h40"/></svg>
+  <b>MAJORA</b><i></i>
+</div>
+
+
+<header class="site">
+  <div class="nav">
+    <a href="#top" class="wordmark">
+      <span class="w-esse majora-wordmark">Majora</span>
+      <small>VENDITA ARREDAMENTI</small>
+    </a>
+    <nav class="links">
+      <a href="#catalogo">Catalogo</a>
+      <a href="#planner" data-azione="planner">Progetta la stanza</a>
+      <a href="#social">Social</a>
+      <a href="#servizi">Servizi</a>
+      <a href="#chi-siamo">Chi siamo</a>
+      <a href="#contatti">Contatti</a>
+    </nav>
+    <div class="nav-tools">
+      <a class="soc-ico" data-social="ig" href="#social" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a>
+      <a class="soc-ico" data-social="fb" href="#social" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg></a>
+      <button type="button" class="acc-btn" id="accBtn" aria-label="Area clienti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><span>Accedi</span></button>
+    </div>
+    <a href="#planner" data-azione="planner" class="nav-cta">Progetta la tua stanza</a>
+    <button class="nav-toggle" data-azione="menu-apri" aria-label="Apri il menu">☰</button>
+  </div>
+</header>
+
+<div class="mnav" id="mnav">
+  <button class="mnav-close" data-azione="menu-chiudi" aria-label="Chiudi il menu">×</button>
+  <a href="#catalogo" data-azione="menu-chiudi">Catalogo</a>
+  <a href="#planner" data-azione="menu-chiudi planner">Progetta la stanza</a>
+  <a href="#social" data-azione="menu-chiudi">Social</a>
+  <a href="#servizi" data-azione="menu-chiudi">Servizi</a>
+  <a href="#chi-siamo" data-azione="menu-chiudi">Chi siamo</a>
+  <a href="#contatti" data-azione="menu-chiudi">Contatti</a>
+  <a href="#" data-azione="menu-chiudi account">Area clienti</a>
+  <div class="mnav-social"><a data-social="ig" href="#social" target="_blank" rel="noopener">Instagram</a><a data-social="fb" href="#social" target="_blank" rel="noopener">Facebook</a></div>
+</div>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero hero-senza-padding">
+  <div class="hero-inner">
+    <div>
+      <h1>Ogni stanza racconta<br>una storia da <em>arredare</em>.</h1>
+      <p class="lede">Majora unisce linee contemporanee e dettagli senza tempo. Da Canicattì, portiamo nelle vostre case mobili pensati per durare, con la cura che ogni ambiente merita.</p>
+      <div class="hero-actions">
+        <a href="#planner" data-azione="planner" class="btn btn-primary">Progetta la tua stanza</a>
+        <a href="#catalogo" class="btn btn-outline">Sfoglia il catalogo</a>
+      </div>
+      <p class="hero-fiducia">Progettazione e rivisitazione progetti <i>•</i> Riceviamo su appuntamento a Canicattì <i>•</i> Consegna e montaggio in tutta la Sicilia</p>
+      <div class="hero-stats">
+        <div><span class="n">Su misura</span><span class="l">consulenza su appuntamento</span></div>
+        <div><span class="n">Sicilia</span><span class="l">consegna a domicilio</span></div>
+        <div><span class="n">3 stili</span><span class="l">moderno, contemporaneo e classico</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-blob"></div>
+      <div class="hero-frame">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pianta tecnica di un soggiorno">
+          <defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#241E1C" stroke-width=".5"/></pattern></defs>
+          <g stroke="#241E1C" stroke-linejoin="round" stroke-linecap="round">
+            <!-- muri -->
+            <path fill="url(#hatch)" stroke-width=".8" fill-rule="evenodd" d="M16 24h170v152H16zM22 30h158v140H22z"/>
+            <path stroke-width="1.6" d="M22 30h158v140H22z"/>
+            <!-- finestra in alto -->
+            <rect x="70" y="24" width="52" height="6" fill="#fff" stroke-width="1"/><path stroke-width=".7" d="M70 27h52M96 24v6"/>
+            <!-- porta in basso a sinistra, con arco di apertura -->
+            <rect x="34" y="170" width="30" height="6" fill="#fff" stroke="none"/>
+            <path stroke-width="1" d="M34 170v-30M34 170h30"/><path stroke-width=".6" stroke-dasharray="2.5 2" d="M34 140A30 30 0 0 1 64 170"/>
+            <!-- tappeto -->
+            <rect x="58" y="78" width="86" height="58" rx="2" stroke-width=".6" stroke-dasharray="2.5 2" fill="#F6E4E2" fill-opacity=".5"/>
+            <!-- divano ad L -->
+            <path fill="#fff" stroke="#9C1D24" stroke-width="1.6" d="M30 112h74v32H56v-8H30z"/>
+            <rect x="30" y="112" width="74" height="9" rx="2" fill="#F6E4E2" stroke="#9C1D24" stroke-width="1"/>
+            <path stroke="#9C1D24" stroke-width=".8" d="M54 121v23M79 121v23"/>
+            <!-- tavolino -->
+            <rect x="70" y="150" width="34" height="14" rx="3" fill="#fff" stroke-width="1.1"/>
+            <!-- poltrona -->
+            <rect x="140" y="132" width="32" height="30" rx="5" fill="#fff" stroke="#2E4A6B" stroke-width="1.4"/>
+            <rect x="140" y="132" width="32" height="8" rx="3" fill="#E7EDF3" stroke="#2E4A6B" stroke-width=".9"/>
+            <!-- mobile TV in alto a destra -->
+            <rect x="132" y="30" width="44" height="14" fill="#fff" stroke-width="1.2"/><path stroke-width=".6" stroke-dasharray="2.5 2" d="M144 32h20v8h-20z"/>
+            <!-- lampada -->
+            <circle cx="122" cy="152" r="7" fill="#fff" stroke-width="1"/><circle cx="122" cy="152" r="2.4" fill="#241E1C"/>
+          </g>
+          <!-- quote -->
+          <g stroke="#5B534D" stroke-width=".5"><path d="M22 14h158M22 10v8M180 10v8M16 24v-12M186 24v-12"/><path d="M8 30v140M4 30h8M4 170h8"/></g>
+          <g fill="#5B534D" font-family="Manrope,Arial,sans-serif" font-size="6" text-anchor="middle"><text x="101" y="11">420</text><text x="6" y="100" transform="rotate(-90 6 100)">380</text></g>
+        </svg>
+        <div class="tag"><strong>Vista dall'alto</strong>disponibile nel configuratore</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGO / VETRINA -->
+<section id="catalogo" class="alt-bg">
+  <div class="wrap">
+    <!-- Titolo/descrizione a sinistra, filtri categoria + ambiente affiancati a destra:
+         prima stavano impilati sotto a piena larghezza, lasciando tutto lo spazio a
+         fianco del titolo vuoto. Su schermi stretti tornano impilati (vedi media query
+         su .catalog-head-row). -->
+    <div class="catalog-head-row">
+      <div class="section-head">
+        <span class="kicker">Vetrina</span>
+        <h2>Sfoglia il catalogo</h2>
+        <p>Una selezione di ambienti e composizioni pensate per ispirarti: soluzioni coordinate, finiture e dettagli da personalizzare in base ai tuoi spazi.</p>
+      </div>
+      <div class="catalog-filters-aside">
+        <div>
+        <p class="filter-label">Filtra la vetrina <small>— i filtri si combinano</small></p>
+        <input type="search" id="gallerySearch" class="gallery-search" placeholder="Cerca un prodotto per nome…" autocomplete="off" aria-label="Cerca un prodotto">
+        <div class="tabs" id="galleryTabs">
+          <div class="tab-group"><span class="tab-group-label">Ambienti</span><div class="tab-group-chips"><button class="tab-btn active" data-filter="tutti">Tutti</button><button class="tab-btn" data-filter="cucina">Cucina</button><button class="tab-btn" data-filter="soggiorno">Soggiorno</button><button class="tab-btn" data-filter="camera">Camera</button><button class="tab-btn" data-filter="cameretta">Cameretta</button><button class="tab-btn" data-filter="ingresso">Ingresso</button><button class="tab-btn" data-filter="tavoli">Tavoli e sedie</button><button class="tab-btn" data-filter="relax">Divani e relax</button></div></div>
+          <div class="tab-group"><span class="tab-group-label">Pezzi singoli</span><div class="tab-group-chips"><button class="tab-btn" data-filter="specchiere">Specchiere</button><button class="tab-btn" data-filter="scarpiere">Scarpiere</button><button class="tab-btn" data-filter="cassettoni">Comò e cassettiere</button><button class="tab-btn" data-filter="comodini">Comodini</button><button class="tab-btn" data-filter="madie">Madie e porta TV</button><button class="tab-btn" data-filter="vetrine">Vetrine e librerie</button><button class="tab-btn" data-filter="letti">Letti</button><button class="tab-btn" data-filter="armadi">Armadi</button><button class="tab-btn" data-filter="complementi">Complementi</button></div></div>
+          <div class="tab-group"><span class="tab-group-label">Stile</span><div class="tab-group-chips"><button class="tab-btn" data-filter="moderno">Moderno</button><button class="tab-btn" data-filter="contemporaneo">Contemporaneo</button><button class="tab-btn" data-filter="classico">Classico</button></div></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="product-flip" id="productFlip" hidden>
+      <button class="flip-arrow flip-prev" id="flipPrev" aria-label="Prodotto precedente">‹</button>
+      <div class="flip-card">
+        <div class="flip-photo" id="flipPhoto"></div>
+        <div class="flip-info">
+          <span class="style-tag" id="flipStyle"></span>
+          <h3 id="flipName"></h3>
+          <span class="flip-dims" id="flipDims"></span>
+          <div id="flipDesc"></div>
+          <button type="button" class="flip-product-open" id="flipProductOpen">Apri scheda prodotto →</button>
+          <div class="prod-cta"><button type="button" class="btn btn-wa" data-prod-wa>Chiedi su WhatsApp</button><button type="button" class="btn btn-outline" data-prod-planner>Provalo nel configuratore</button></div>
+          <span class="flip-note">Vetrina informativa — nessuna vendita online: per acquistare scrivici su WhatsApp o richiedi un appuntamento.</span>
+        </div>
+      </div>
+      <button class="flip-arrow flip-next" id="flipNext" aria-label="Prodotto successivo">›</button>
+    </div>
+    <div class="flip-bar" hidden>
+      <span id="flipIndex">1 / 1</span>
+      <div class="flip-dots" id="flipDots"></div>
+    </div>
+    <div class="vgrid-head">
+      <div class="active-filters" id="activeFilters" hidden></div>
+      <p class="vgrid-count" id="vgridCount" aria-live="polite"></p>
+      <button type="button" class="flip-category-link" id="flipCategoryLink">Vedi tutto il catalogo →</button>
+    </div>
+    <div class="vgrid" id="vgrid"></div>
+    <div class="vgrid-more"><button type="button" class="vgrid-more-btn" id="vgridMore" hidden>Mostra altri prodotti</button></div>
+    <div class="catalog-links-group catalog-links-below">
+        <p class="filter-label">Apri la pagina completa di una categoria</p>
+        <div class="catalog-page-links" id="catalogPageLinks">
+          <button type="button" data-cat="tutti">Tutte le categorie →</button>
+          <button type="button" data-cat="cucina">Cucina →</button>
+          <button type="button" data-cat="soggiorno">Soggiorno →</button>
+          <button type="button" data-cat="camera">Camera →</button>
+          <button type="button" data-cat="cameretta">Cameretta →</button>
+          <button type="button" data-cat="ingresso">Ingresso →</button>
+          <button type="button" data-cat="tavoli">Tavoli e sedie →</button>
+          <button type="button" data-cat="relax">Divani e relax →</button>
+          <button type="button" data-cat="specchiere">Specchiere →</button>
+          <button type="button" data-cat="scarpiere">Scarpiere →</button>
+          <button type="button" data-cat="cassettoni">Comò e cassettiere →</button>
+          <button type="button" data-cat="comodini">Comodini →</button>
+          <button type="button" data-cat="madie">Madie e porta TV →</button>
+          <button type="button" data-cat="vetrine">Vetrine e librerie →</button>
+          <button type="button" data-cat="letti">Letti →</button>
+          <button type="button" data-cat="armadi">Armadi →</button>
+          <button type="button" data-cat="complementi">Complementi →</button>
+        </div>
+        </div>
+  </div>
+</section>
+
+<!-- CATEGORIE -->
+<section id="categorie">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Collezioni</span>
+      <h2>Stili e ambienti da sfogliare</h2>
+      <p>Una panoramica delle nostre proposte: moderno, contemporaneo e classico, declinati negli ambienti che compongono davvero la casa.</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <span class="cat-note">Nucleo della collezione</span>
+        <div class="cat-icon"><svg width="38" height="38" viewBox="0 0 38 38" fill="none"><rect x="4" y="20" width="30" height="10" rx="2" stroke="#9C1D24" stroke-width="2"/><rect x="8" y="14" width="22" height="8" stroke="#9C1D24" stroke-width="2"/></svg></div>
+        <h3>Moderno</h3>
+        <p>Linee pulite, funzionalità e finiture equilibrate per ambienti pratici e contemporanei.</p>
+      </div>
+      <div class="cat-card">
+        <div class="cat-icon"><svg width="38" height="38" viewBox="0 0 38 38" fill="none"><circle cx="19" cy="14" r="7" stroke="#9C1D24" stroke-width="2"/><rect x="10" y="22" width="18" height="10" rx="1" stroke="#9C1D24" stroke-width="2"/></svg></div>
+        <h3>Contemporaneo</h3>
+        <p>Volumi più decisi, materiali di carattere e dettagli ricercati per una casa distintiva.</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-note cat-note-classico">Tocco classico</span>
+        <div class="cat-icon"><svg width="38" height="38" viewBox="0 0 38 38" fill="none"><path d="M8 30 Q8 14 19 14 Q30 14 30 30" stroke="#9C1D24" stroke-width="2"/><line x1="19" y1="14" x2="19" y2="6" stroke="#9C1D24" stroke-width="2"/></svg></div>
+        <h3>Classico rivisitato</h3>
+        <p>Intagli sobri, boiserie e legni caldi per ambienti eleganti e senza tempo.</p>
+      </div>
+    </div>
+    <div class="amb-row">
+      <a href="#catalogo" class="amb-chip" data-filter="cucina">Cucina</a>
+      <a href="#catalogo" class="amb-chip" data-filter="soggiorno">Soggiorno</a>
+      <a href="#catalogo" class="amb-chip" data-filter="camera">Camera</a>
+      <a href="#catalogo" class="amb-chip" data-filter="cameretta">Cameretta</a>
+      <a href="#catalogo" class="amb-chip" data-filter="ingresso">Ingresso</a>
+      <a href="#catalogo" class="amb-chip" data-filter="tavoli">Tavoli e sedie</a>
+      <a href="#catalogo" class="amb-chip" data-filter="relax">Divani e relax</a>
+      <a href="#catalogo" class="amb-chip" data-filter="specchiere">Specchiere</a>
+      <a href="#catalogo" class="amb-chip" data-filter="scarpiere">Scarpiere</a>
+      <a href="#catalogo" class="amb-chip" data-filter="cassettoni">Comò e cassettiere</a>
+      <a href="#catalogo" class="amb-chip" data-filter="comodini">Comodini</a>
+      <a href="#catalogo" class="amb-chip" data-filter="madie">Madie e porta TV</a>
+      <a href="#catalogo" class="amb-chip" data-filter="vetrine">Vetrine e librerie</a>
+      <a href="#catalogo" class="amb-chip" data-filter="letti">Letti</a>
+      <a href="#catalogo" class="amb-chip" data-filter="armadi">Armadi</a>
+      <a href="#catalogo" class="amb-chip" data-filter="complementi">Complementi</a>
+    </div>
+  </div>
+</section>
+
+<!-- PAGINA CATEGORIA
+     Questa pagina viene popolata automaticamente dai dati di products.
+     Puoi aggiungere categorie e prodotti dalla sezione CONFIGURAZIONE CATALOGO.
+-->
+<section id="categoryPage" class="category-page" aria-hidden="true">
+  <div class="category-page-topbar">
+    <button id="categoryBack" type="button">← Torna alle categorie</button>
+    <span class="category-page-kicker">COLLEZIONE</span>
+    <div class="category-page-count" id="categoryPageCount"></div>
+  </div>
+  <div class="category-page-head">
+    <span class="kicker" id="categoryPageKicker">Categoria</span>
+    <h2 id="categoryPageTitle">Tutti i prodotti</h2>
+    <p id="categoryPageDesc">Sfoglia la collezione per ambiente e stile.</p>
+    <div class="category-page-filters" id="categoryPageFilters"></div>
+  </div>
+  <div class="category-page-grid" id="categoryPageGrid"></div>
+</section>
+
+<div class="product-modal" id="productModal" aria-hidden="true">
+  <div class="product-modal-backdrop" data-product-close></div>
+  <div class="product-modal-panel" role="dialog" aria-modal="true" aria-labelledby="productModalName">
+    <button class="product-modal-close" id="productModalClose" type="button" aria-label="Chiudi">×</button>
+    <button class="product-modal-nav product-modal-prev" id="productModalPrev" type="button" aria-label="Prodotto precedente">‹</button>
+    <div class="product-modal-media">
+      <div class="product-modal-thumbs" id="productModalThumbs"></div>
+      <div class="product-modal-mainimg"><img id="productModalImg" src="" alt=""></div>
+    </div>
+    <div class="product-modal-content">
+      <div class="product-modal-inner">
+        <span class="style-tag" id="productModalStyle"></span>
+        <h2 id="productModalName"></h2>
+        <span class="flip-dims" id="productModalDims"></span>
+        <div id="productModalDesc" class="product-modal-desc"></div>
+        <div class="product-modal-actions">
+          <button type="button" class="btn btn-dark" id="productModalZoom">Ingrandisci immagine</button>
+          <button type="button" class="btn btn-outline" id="productModalNextText">Prodotto successivo →</button>
+        </div>
+        <div class="prod-cta"><button type="button" class="btn btn-wa" data-prod-wa>Chiedi su WhatsApp</button><button type="button" class="btn btn-outline" data-prod-planner>Provalo nel configuratore</button></div>
+        <span class="flip-note">Vetrina informativa — per disponibilità, configurazioni e acquisto scrivici su WhatsApp o richiedi un appuntamento.</span>
+      </div>
+    </div>
+    <button class="product-modal-nav product-modal-next" id="productModalNext" type="button" aria-label="Prodotto successivo">›</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Chiudi">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Prodotto precedente">‹</button>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Prodotto successivo">›</button>
+  <div class="lightbox-tools" aria-label="Controlli zoom"><button type="button" id="lbZoomOut">−</button><span id="lbZoomValue">106%</span><button type="button" id="lbZoomIn">+</button><button type="button" id="lbZoomReset">1:1</button></div>
+  <div class="lightbox-stage" id="lightboxStage"><img id="lightboxImg" src="" alt=""></div>
+</div>
+
+<!-- PLANNER PAGE
+     ============================================================
+     CONFIGURAZIONE RAPIDA: per aggiungere/modificare categorie, stili
+     e prodotti del planner apri il file js/05-planner-catalogo.js e
+     cerca la sezione "CONFIGURAZIONE PLANNER — MODIFICA QUI".
+     ============================================================ -->
+<section id="planner" class="planner-section planner-page" aria-hidden="true">
+  <div class="planner-page-topbar">
+    <button class="planner-back" id="plannerBack" type="button">← Torna al sito</button>
+    <div class="planner-page-brand"><span>MJ</span> Majora <small>PLANNER</small></div>
+    <div class="planner-page-status"><i></i> <span class="status-text">Progettazione interattiva</span><button class="planner-fullscreen-btn" id="plannerFullscreen" type="button">⛶ Schermo intero</button></div>
+  </div>
+
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Configuratore</span>
+      <h2 class="titolo-chiaro">Progetta la tua stanza</h2>
+      <p>Progettazione completa 2D/3D con misure reali in centimetri, griglia, snap, quote, porte, finestre, arredi, materiali e salvataggio del progetto.</p>
+    </div>
+    <div class="planner-app planner-pro">
+      <aside class="planner-sidebar">
+        <div class="panel-intro"><h3>Progetta la tua stanza</h3><p class="panel-summary" id="panelSummary">Stanza vuota</p></div>
+        <div class="sidebar-tabs" id="sidebarTabs">
+          <button class="active" data-tab="stanza" type="button">🏠 Stanza</button>
+          <button data-tab="arredi" type="button">🛋️ Arredi</button>
+          <button data-tab="finiture" type="button"><span>🎨 Stile<span class="solo-desktop"> e finiture</span></span></button>
+          <button data-tab="strumenti" type="button">🛠️ Strumenti</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="stanza">
+          <div class="panel-head"><button type="button" class="panel-back" aria-label="Torna al menu">‹</button><span>Stanza</span></div>
+          <h4>Dimensioni stanza (cm)</h4>
+          <div class="room-controls"><label>Larghezza<input type="number" id="roomW" value="400" min="200" max="1200" step="10"></label><label>Profondità<input type="number" id="roomD" value="350" min="200" max="1200" step="10"></label></div>
+          <div class="room-presets" id="roomPresets">
+            <button data-w="300" data-d="300">Camera 3×3</button><button data-w="350" data-d="400">Camera 3,5×4</button><button data-w="400" data-d="500">Soggiorno 4×5</button><button data-w="350" data-d="350">Cucina 3,5×3,5</button><button data-w="300" data-d="250">Cameretta 3×2,5</button><button data-w="200" data-d="200">Ingresso 2×2</button>
+          </div>
+          <div class="view-switch"><button class="active" id="view2d">Pianta 2D</button><button id="view3d">Pianta 3D</button></div>
+        </div>
+
+        <div class="tab-panel" data-panel="arredi">
+          <div class="panel-head"><button type="button" class="panel-back" aria-label="Torna al menu">‹</button><span>Arredi</span></div>
+          <h4>Stile mobili</h4>
+          <div class="style-switch style-switch-4">
+            <button class="active" data-style="tutti"><span>✦</span> Tutti</button>
+            <button data-style="moderno"><span>●</span> Moderno</button>
+            <button data-style="contemporaneo"><span>◆</span> Contemporaneo</button>
+            <button data-style="classico"><span>◇</span> Classico</button>
+          </div>
+          <h4>Ambiente</h4>
+          <div class="cat-filter" id="catFilter">
+            <button class="active" data-cat="tutti">Tutti</button><button data-cat="cucina">Cucina</button><button data-cat="soggiorno">Soggiorno</button><button data-cat="camera">Camera</button><button data-cat="cameretta">Cameretta</button><button data-cat="ingresso">Ingresso</button><button data-cat="tavoli">Tavoli</button><button data-cat="relax">Relax</button><button data-cat="specchiere">Specchiere</button><button data-cat="scarpiere">Scarpiere</button><button data-cat="cassettoni">Comò e cassettiere</button><button data-cat="comodini">Comodini</button><button data-cat="madie">Madie e porta TV</button><button data-cat="vetrine">Vetrine e librerie</button><button data-cat="letti">Letti</button><button data-cat="armadi">Armadi</button><button data-cat="complementi">Complementi</button>
+          </div>
+          <h4>Mobili</h4>
+          <div class="piece-search-row">
+            <input type="search" id="pieceSearch" class="piece-search" placeholder="Cerca un mobile per nome…" autocomplete="off">
+            <button type="button" id="favFilterBtn" class="fav-filter-btn" title="Mostra solo i preferiti">★ Preferiti</button>
+          </div>
+          <div class="piece-accordion" id="pieceAccordion"></div>
+          <button class="planner-clear" id="clearRoom">Svuota la stanza</button>
+        </div>
+
+        <div class="tab-panel" data-panel="finiture">
+          <div class="panel-head"><button type="button" class="panel-back" aria-label="Torna al menu">‹</button><span>Stile e finiture</span></div>
+          <h4>Stili d'ambiente</h4>
+          <div class="style-presets" id="stylePresets"></div>
+          <h4>Pavimento · materiale</h4>
+          <div class="finish-row finish-grid" id="floorPicker"></div>
+          <h4>Pareti · colore e materiale</h4>
+          <div class="finish-row finish-grid" id="wallPicker"></div>
+        </div>
+
+        <div class="tab-panel" data-panel="strumenti">
+          <div class="panel-head"><button type="button" class="panel-back" aria-label="Torna al menu">‹</button><span>Strumenti</span></div>
+          <h4>Strumenti</h4>
+          <div class="planner-tools">
+            <button id="addDoor">＋ Porta</button><button id="addWindow">＋ Finestra</button>
+            <button id="addWall">＋ Muro</button><button id="duplicate2d">⧉ Duplica</button><button id="rotate2d">⟳ Ruota</button>
+            <button id="delete2d">× Elimina</button><button id="measure2d">⌖ Misure</button>
+            <label class="check"><input type="checkbox" id="snapToggle" checked> Snap</label>
+            <label class="check"><input type="checkbox" id="gridToggle" checked> Griglia</label>
+            <label class="snap-select">Passo <select id="snapStep"><option value="1">1 cm</option><option value="5">5 cm</option><option value="10" selected>10 cm</option><option value="25">25 cm</option><option value="50">50 cm</option><option value="grid">Griglia 20 cm</option><option value="off">Libero</option></select></label>
+            <label class="snap-select">Angolo <select id="angleSnap"><option value="1">1°</option><option value="5">5°</option><option value="15" selected>15°</option><option value="45">45°</option><option value="90">90°</option><option value="off">Libero</option></select></label>
+          </div>
+          <h4>Misura e allinea</h4>
+          <div class="planner-tools">
+            <button id="rulerTool" aria-pressed="false" title="Due clic sulla pianta: misura la distanza in cm (Esc per uscire)">📏 Righello</button>
+            <button id="distTool" aria-pressed="false" title="Mostra a quanti cm dai muri si trova l'elemento selezionato">↔ Distanze dai muri</button>
+            <button id="alignCx" title="Centra l'elemento selezionato in larghezza">⇔ Centra</button><button id="alignCy" title="Centra l'elemento selezionato in profondità">⇕ Centra</button>
+            <button id="alignL" title="Contro il muro a sinistra">⇤ Sinistra</button><button id="alignR" title="Contro il muro a destra">⇥ Destra</button>
+            <button id="alignT" title="Contro il muro in alto">⤒ Alto</button><button id="alignB" title="Contro il muro in basso">⤓ Basso</button>
+            <button id="furnList" title="Tabella dei pezzi nella stanza, con quantità e misure">📋 Elenco arredi</button>
+          </div>
+          <h4>Cronologia &amp; zoom</h4>
+          <div class="planner-history">
+            <button id="undo2d">↶ Annulla</button><button id="redo2d">↷ Ripristina</button><button id="fit2d">⤢ Adatta</button>
+            <button id="zoomOut2d">− Zoom</button><span id="zoom2d">100%</span><button id="zoomIn2d">＋ Zoom</button>
+          </div>
+          <h4>Progetto</h4>
+          <div class="planner-actions"><button id="saveProject">Salva</button><button id="loadProject">Carica</button><button id="exportPdf">Esporta PDF</button><button id="sendWa" title="Apre WhatsApp con il riepilogo del progetto già scritto">Invia progetto su WhatsApp</button><button id="exportD3d" title="Disegno tecnico in bianco e nero della stanza in 3D, con le misure">3D disegnato</button><button id="saveCloud" title="Salva la stanza nel tuo account">Salva nel mio account</button><button id="loadCloud" title="Riapri una stanza salvata nel tuo account">I miei progetti</button></div>
+          <p class="planner-note"><b>Area clienti:</b> con un account gratuito salvi le tue stanze e i preferiti e li ritrovi da qualsiasi dispositivo; da lì puoi anche inviarci una richiesta di preventivo o appuntamento.</p>
+          <p class="planner-note">Le misure sono indicative. Per un progetto esecutivo usa sempre le misure rilevate sul posto.</p>
+        </div>
+        <div class="panel-foot"><button type="button" id="panelSave">Salva</button><button type="button" id="panelPdf" class="primary">Scarica PDF</button></div>
+      </aside>
+      <div class="round-tools" id="roundTools">
+        <button type="button" id="rtUndo" title="Annulla" aria-label="Annulla">↶</button>
+        <button type="button" id="rtRedo" title="Ripristina" aria-label="Ripristina">↷</button>
+        <button type="button" id="rtGrid" title="Mostra o nascondi la griglia" aria-label="Griglia" aria-pressed="true">▦</button>
+        <button type="button" id="rtLight" title="Luce: giorno / sera" aria-label="Luce giorno o sera" hidden>☀</button>
+      </div>
+      <div class="price-pill" id="pricePill" hidden><small>Totale indicativo</small><b id="priceTotal">€ 0</b></div>
+      <button type="button" class="panel-toggle" id="panelToggle" aria-label="Nascondi il pannello" aria-expanded="true">›</button>
+      <button type="button" class="fit-pill" id="fitRoomPill">⤢ Inquadra la stanza</button>
+      <div class="planner-canvas-wrap" id="plannerCanvasWrap">
+        <!-- Barra rapida visibile solo su telefono: 2D/3D e menu Vista -->
+        <div class="mobile-bar" id="mobileBar">
+          <div class="mb-seg"><button id="mb2d" type="button">Pianta 2D</button><button id="mb3d" type="button">Pianta 3D</button></div>
+          <button id="mbView" type="button">⚙ Vista</button>
+          <div class="mb-seg" id="mbZoom"><button id="mbZoomOut" type="button" aria-label="Riduci">−</button><button id="mbFit" type="button" aria-label="Adatta alla vista">⤢</button><button id="mbZoomIn" type="button" aria-label="Ingrandisci">＋</button></div>
+        </div>
+        <div class="room-tabs" id="roomTabs" role="tablist" aria-label="Ambienti del progetto"></div>
+        <div class="selection-float" id="selectionEditor">
+          <div class="selection-float-title">Elemento selezionato</div>
+          <div class="selection-float-name" id="selFloatName">—</div>
+          <div class="selection-float-fields">
+            <label>Largh.<input id="selW" type="number" min="1" step="1"></label>
+            <label>Prof.<input id="selD" type="number" min="1" step="1"></label>
+            <label>Altezza<input id="selH" type="number" min="1" step="1"></label>
+          </div>
+          <button class="selection-float-apply" id="applySelectionDims">Applica dimensioni</button>
+          <div class="selection-float-quick">
+            <button type="button" id="selFloatRotate" title="Ruota">⟳ Ruota</button>
+            <button type="button" id="selFloatDup" title="Duplica">⧉ Duplica</button>
+            <button type="button" id="selFloatDel" title="Elimina">× Elimina</button>
+          </div>
+        </div>
+        <div class="planner-stage" id="plannerStage">
+          <div class="ruler ruler-top" id="rulerTop"></div><div class="ruler ruler-left" id="rulerLeft"></div>
+          <div class="room" id="room"></div>
+        </div>
+        <div class="view3d-controls" id="view3dControls">
+          <div class="v3-row">
+            <div class="luce-switch" id="lightSwitch" role="group" aria-label="Illuminazione"><button type="button" class="on" data-luce="giorno">☀ Giorno</button><button type="button" data-luce="sera">☾ Sera</button></div>
+            <button id="cam3dOrbit">Vista d'angolo</button>
+            <button id="cam3dTop">Vista dall'alto</button>
+            <button id="cam3dReset">Reset vista</button>
+            <label class="check" title="Mentre giri attorno alla stanza, il muro che hai davanti si abbassa per farti vedere l'interno"><input type="checkbox" id="autoOpenWalls" checked> Apri il muro davanti</label>
+          </div>
+          <div class="v3-row">
+            <label class="wallh-label">Altezza muri
+              <input type="range" id="wallHeight" min="0" max="270" step="10" value="270">
+            </label>
+            <button data-wh="270" class="wh-preset">Muri pieni</button>
+            <button data-wh="110" class="wh-preset">A mezza altezza</button>
+            <button data-wh="0" class="wh-preset">Vista libera</button>
+            <label class="check v3-check"><input type="checkbox" id="grid3dToggle"> Griglia</label>
+          </div>
+          <div class="v3-row">
+            <span class="check">Scarica 3D:</span>
+            <button id="export3dHTML" title="Un file da aprire con doppio clic, anche senza internet">Visualizzatore (.html)</button>
+            <button id="export3dGLB" title="Modello 3D per Blender, Quick Look, Sketchfab…">Modello (.glb)</button>
+            <button id="export3dPNG">Immagine (.png)</button>
+          </div>
+        </div>
+        <div class="planner-bottom-bar"><span id="selectionInfo">Nessun elemento selezionato</span><span id="roomAreaInfo">Superficie: —</span><span>Scala: 1 cm = <b id="scaleInfo">1 px</b></span></div>
+        <div class="planner-hint" id="plannerHint">Trascina mobili, porte e finestre. R ruota · D duplica · Canc elimina · frecce spostano. Snap, griglia e zoom sono regolabili.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<section id="social">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Seguici</span>
+      <h2>Dai nostri social</h2>
+      <p>Novità, allestimenti e lavori finiti: una selezione dei nostri ultimi post su Instagram e Facebook.</p>
+      <div class="social-btns">
+        <a class="btn btn-outline soc-btn" data-social="ig" href="#social" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg> Seguici su Instagram</a>
+        <a class="btn btn-outline soc-btn" data-social="fb" href="#social" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg> Seguici su Facebook</a>
+      </div>
+    </div>
+    <div class="social-cols">
+      <div class="social-col" id="socIG">
+        <h3 class="soc-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg> Instagram</h3>
+        <div class="stories" id="igStories" aria-label="Storie"></div>
+        <div class="soc-feed" id="igFeed"><p class="soc-empty">Caricamento…</p></div>
+      </div>
+      <div class="social-col" id="socFB">
+        <h3 class="soc-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg> Facebook</h3>
+        <div class="soc-feed" id="fbFeed"><p class="soc-empty">Caricamento…</p></div>
+      </div>
+    </div>
+    <p class="soc-privacy">Per mostrare i post Instagram e Facebook, questi servizi possono impostare propri cookie sul tuo dispositivo: i contenuti si caricano solo dopo il tuo consenso. Puoi cambiare scelta in qualsiasi momento da <a href="#" data-legale="gestisci">Gestisci cookie</a>.</p>
+    <p class="soc-privacy">Contiamo in forma anonima quante volte viene aperta ogni scheda prodotto. Se hai un account e sei collegato, Majora può vedere quali prodotti hai guardato per contattarti con offerte pertinenti: puoi rifiutare i messaggi promozionali dal tuo profilo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- SERVIZI -->
+<section id="servizi">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Come lavoriamo</span>
+      <h2>Servizi</h2>
+      <p>Un accompagnamento completo, dalla prima idea alla stanza finita.</p>
+    </div>
+    <div class="serv-grid">
+      <div class="serv-card">
+        <span class="sn">Consulenza</span>
+        <h3>Progettazione su misura</h3>
+        <p>Un incontro su appuntamento nel nostro ufficio a Canicattì per capire spazi, esigenze e stile prima di scegliere i pezzi giusti.</p>
+      </div>
+      <div class="serv-card">
+        <span class="sn">Il tuo progetto</span>
+        <h3>Rivisitazione del tuo progetto</h3>
+        <p>Hai già creato la tua stanza con il configuratore o hai un progetto tuo? Inviacelo: lo rivisitiamo insieme, misura per misura.</p>
+        <a class="serv-cta" href="https://wa.me/393279813640?text=Buongiorno%2C%20vi%20invio%20il%20mio%20progetto%20da%20rivisitare" target="_blank" rel="noopener">Inviaci il tuo progetto su WhatsApp</a>
+      </div>
+      <div class="serv-card">
+        <span class="sn">Consegna</span>
+        <h3>Consegna a domicilio</h3>
+        <p>Trasportiamo e posizioniamo i mobili direttamente nella vostra casa, in tutta la Sicilia.</p>
+      </div>
+      <div class="serv-card">
+        <span class="sn">Montaggio</span>
+        <h3>Installazione professionale</h3>
+        <p>Montaggio professionale a cura del nostro team, senza pensieri per il cliente.</p>
+      </div>
+      <div class="serv-card">
+        <span class="sn">Assistenza</span>
+        <h3>Supporto post-vendita</h3>
+        <p>Restiamo a disposizione anche dopo la consegna, per garanzia e manutenzione.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENSIONI: sezione nascosta finché non ci sono recensioni vere. Per attivarla togli l'attributo "hidden" e sostituisci i testi tra [ ]. -->
+<section id="recensioni" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Dicono di noi</span>
+      <h2>Recensioni dei clienti</h2>
+      <p>[Segnaposto: inserire solo recensioni reali, con il consenso di chi le ha scritte.]</p>
+    </div>
+    <div class="rev-grid">
+      <figure class="rev"><blockquote>[Testo della recensione reale n. 1]</blockquote><figcaption>[Nome e cognome, città]</figcaption></figure>
+      <figure class="rev"><blockquote>[Testo della recensione reale n. 2]</blockquote><figcaption>[Nome e cognome, città]</figcaption></figure>
+      <figure class="rev"><blockquote>[Testo della recensione reale n. 3]</blockquote><figcaption>[Nome e cognome, città]</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="alt-bg">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Domande frequenti</span>
+      <h2>Prima di scriverci</h2>
+      <p>Le risposte alle domande che ci fanno più spesso.</p>
+    </div>
+    <div class="faq-list">
+      <details><summary>Quanto tempo serve per avere i mobili?</summary><p>I tempi dipendono dal prodotto e dalla personalizzazione. Te li indichiamo con precisione nel preventivo, prima di confermare l'ordine.</p></details>
+      <details><summary>Fate il sopralluogo a casa mia?</summary><p>Se serve, concordiamo insieme un sopralluogo per le misure. Scrivici su WhatsApp o richiedi un appuntamento e ti diciamo come procedere.</p></details>
+      <details><summary>Come funziona l'assistenza dopo l'acquisto?</summary><p>Restiamo il tuo riferimento anche dopo la consegna: per un problema o una richiesta scrivici su WhatsApp o per email e ti rispondiamo noi.</p></details>
+      <details><summary>Devo venire in negozio per iniziare?</summary><p>No. Puoi partire da casa con il configuratore 2D/3D oppure scriverci su WhatsApp. Riceviamo solo su appuntamento nel nostro ufficio a Canicattì.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CHI SIAMO -->
+<section id="chi-siamo" class="alt-bg">
+  <div class="wrap">
+    <div class="about">
+      <div class="about-visual">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="300" fill="#F2ECE5"/>
+          <rect x="40" y="180" width="140" height="60" rx="4" fill="#fff" stroke="#9C1D24" stroke-width="2"/>
+          <circle cx="300" cy="110" r="46" fill="#fff" stroke="#241E1C" stroke-width="2"/>
+          <rect x="220" y="200" width="90" height="46" fill="#fff" stroke="#2E4A6B" stroke-width="2"/>
+          <line x1="0" y1="260" x2="400" y2="260" stroke="#D8D2C8" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="about-copy">
+        <span class="kicker kicker-rosso">Chi siamo</span>
+        <h2 class="titolo-spaziato">Un'attività di famiglia, con radici a Canicattì</h2>
+        <p>Majora nasce dalla passione per l'arredamento di qualità e dalla volontà di offrire, in ogni progetto, attenzione autentica al cliente. Selezioniamo mobili moderni e contemporanei senza dimenticare chi cerca ancora l'eleganza del classico.</p>
+        <p>Ogni consegna è un impegno personale: qualità garantita, affidabilità e la cura di chi arreda casa propria.</p>
+        <div class="values">
+          <div><div class="vn">Qualità garantita</div><div class="vd">materiali selezionati e controlli su ogni pezzo</div></div>
+          <div><div class="vn">Esperienza</div><div class="vd">anni di lavoro nell'arredamento in Sicilia</div></div>
+          <div><div class="vn">Attenzione al cliente</div><div class="vd">un rapporto diretto, dalla scelta alla consegna</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATTI -->
+<section id="contatti">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Parliamone</span>
+      <h2>Contatti</h2>
+      <p>Riceviamo solo su appuntamento nel nostro ufficio a Canicattì. Scriveteci, chiamateci o inviateci la richiesta: siamo a disposizione per ogni domanda sui vostri progetti.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Il nostro ufficio</h3>
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.2 7-12a7 7 0 10-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <div><strong>Ufficio · solo su appuntamento</strong><a href="https://maps.google.com/?q=Via+San+Giovanni+Bosco+37+92024+Canicatt%C3%AC+AG" target="_blank" rel="noopener">Via San Giovanni Bosco, 37 — 92024 Canicattì (AG), Sicilia, Italia</a></div>
+        </div>
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.7a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.7 2z"/></svg>
+          <div>
+            <strong>Telefono</strong>
+            <a href="tel:+393279813640">327 981 3640</a> <span class="c-note">(principale)</span> · <a href="https://wa.me/393279813640?text=Buongiorno%2C%20vorrei%20informazioni%20sui%20vostri%20arredamenti" target="_blank" rel="noopener">WhatsApp</a><br>
+            <a href="tel:+393881956730">388 195 6730</a> · <a href="tel:+393394212964">339 421 2964</a>
+          </div>
+        </div>
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+          <div><strong>Email</strong><a href="mailto:majorarredamenti@gmail.com">majorarredamenti@gmail.com</a></div>
+        </div>
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <div><strong>Reperibilità telefono e WhatsApp</strong><span>Lun–Sab · 9–13 e 16–20<br>Non è un orario di apertura al pubblico: riceviamo solo su appuntamento</span></div>
+        </div>
+      </div>
+      <form class="contact-form" id="contactForm">
+        <h3>Scriveteci</h3>
+        <p class="fnote">Raccontateci il vostro progetto: rispondiamo entro 1-2 giorni lavorativi.</p>
+        <div class="form-row">
+          <div class="field"><label>Nome</label><input required type="text" name="name" placeholder="Il tuo nome"></div>
+          <div class="field"><label>Telefono / WhatsApp</label><input required type="tel" name="phone" placeholder="Il tuo numero"></div>
+        </div>
+        <div class="field"><label>Email <small>(facoltativa)</small></label><input type="email" name="email" placeholder="nome@esempio.it"></div>
+        <div class="field"><label>Messaggio</label><textarea required name="message" placeholder="Raccontaci il tuo spazio e cosa stai cercando..."></textarea></div>
+        <label class="consenso"><input required type="checkbox" name="privacy" value="Acconsento"> <span>Ho letto la <a href="#" data-legale="privacy">Privacy Policy</a> e acconsento al trattamento dei miei dati per ricevere risposta.</span></label>
+        <!-- Campo invisibile anti-spam: i bot lo compilano, le persone no. Se arriva pieno, il messaggio viene scartato. -->
+        <input type="text" name="_honey" class="campo-trappola" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="_subject" value="Nuova richiesta dal sito Majora">
+        <button type="submit" class="btn btn-primary btn-pieno" id="contactSubmit">Invia richiesta</button>
+        <p id="formOk" class="form-esito form-esito-ok">Messaggio inviato! Vi risponderemo entro 1-2 giorni lavorativi.</p>
+        <p id="formErr" class="form-esito form-esito-errore">Non siamo riusciti a inviare il messaggio. Scriveteci direttamente a <a href="mailto:majorarredamenti@gmail.com" class="link-eredita">majorarredamenti@gmail.com</a> oppure chiamateci.</p>
+      </form>
+      <form class="contact-form visita-form" id="visitForm">
+        <h3>Richiedi un appuntamento</h3>
+        <p class="fnote">Inviaci la richiesta, ti confermiamo noi data e ora.</p>
+        <div class="form-row">
+          <div class="field"><label>Nome</label><input required type="text" name="name" placeholder="Il tuo nome"></div>
+          <div class="field"><label>Telefono / WhatsApp</label><input required type="tel" name="phone" placeholder="Per confermarti l'orario"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Giorno preferito <small>(facoltativo)</small></label><input type="date" name="day" id="visitDay"></div>
+          <div class="field"><label>Fascia preferita</label><select name="slot"><option value="">Nessuna preferenza</option><option>Mattina 9–13</option><option>Pomeriggio 16–20</option></select></div>
+        </div>
+        <div class="field"><label>Di cosa vuoi parlare</label><input type="text" name="topic" placeholder="Es. cucina, camera da letto, il mio progetto"></div>
+        <label class="consenso"><input required type="checkbox" name="privacy" value="Acconsento"> <span>Ho letto la <a href="#" data-legale="privacy">Privacy Policy</a> e acconsento al trattamento dei miei dati per ricevere risposta.</span></label>
+        <input type="text" name="_honey" class="campo-trappola" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="_subject" value="Richiesta appuntamento dal sito Majora">
+        <button type="submit" class="btn btn-primary btn-pieno" id="visitSubmit">Richiedi appuntamento</button>
+        <p id="visitOk" class="form-esito form-esito-ok">Richiesta inviata! Ti confermiamo noi data e ora al numero indicato.</p>
+        <p id="visitErr" class="form-esito form-esito-errore">Invio non riuscito. Scrivici su WhatsApp o chiamaci al 327 981 3640.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a href="#top" class="wordmark">
+          <span class="w-esse majora-wordmark">Majora</span>
+          <small>VENDITA ARREDAMENTI</small>
+        </a>
+        <p class="footer-about">Arrediamo i tuoi spazi con stile. Mobili moderni e contemporanei, con un tocco classico, da Canicattì per tutta la Sicilia.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Esplora</h5>
+        <a href="#catalogo">Catalogo</a>
+        <a href="#planner" data-azione="planner">Progetta la stanza</a>
+        <a href="#social">Social</a>
+        <a href="#servizi">Servizi</a>
+        <a href="#faq">Domande frequenti</a>
+        <a href="#chi-siamo">Chi siamo</a>
+        <a href="#" data-azione="account">Area clienti</a>
+      </div>
+      <div class="footer-col">
+        <h5>Contatti</h5>
+        <a href="mailto:majorarredamenti@gmail.com">majorarredamenti@gmail.com</a>
+        <a href="tel:+393279813640">327 981 3640</a>
+        <a data-social="ig" href="#social" target="_blank" rel="noopener">Instagram</a>
+        <a data-social="fb" href="#social" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://maps.google.com/?q=Via+San+Giovanni+Bosco+37+92024+Canicatt%C3%AC+AG" target="_blank" rel="noopener">Via San Giovanni Bosco, 37 — Canicattì (AG)</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Majora — Canicattì (AG), Sicilia · <a href="#" data-legale="privacy">Privacy Policy</a> · <a href="#" data-legale="cookie">Cookie Policy</a> · <a href="#" data-legale="gestisci">Gestisci cookie</a></span>
+      <span>Stile. Qualità. Passione. · <a href="/admin" class="admin-link" rel="nofollow">Area riservata</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Majora: il catalogo viene caricato per primo e resta funzionante anche se il motore 3D online non è disponibile. -->
+<!-- ============================================================
+     MAPPA DEL CODICE — cosa modificare e dove
+     ============================================================
+     Prodotti della vetrina (nome, foto, descrizione) ... js/01-prodotti.js
+     Titoli categorie, filtri, colori/finiture .......... js/02-categorie-colori.js
+     Vetrina, scheda prodotto, zoom immagine ............ js/03-vetrina-scheda-zoom.js
+     Modulo contatti (email di destinazione) ............ js/04-contatti.js
+     Mobili disponibili nel planner (misure, stile) ..... js/05-planner-catalogo.js
+     Materiali pavimento e pareti ....................... js/06-planner-stato-finiture.js
+     Pianta 2D e quote .................................. js/08 e js/09
+     Vista 3D (camera, luci, selezione) ................. js/10 e js/18
+     Aspetto 3D dei mobili .............................. js/12 ... js/17 (un file per famiglia)
+     Pulsanti, tendine, salvataggio, PDF ................ js/19, js/20, js/21
+     Stili (colori, layout): css/01 ... css/12, in ordine; le regole in fondo vincono.
+     I file JavaScript vanno caricati in questo ordine: non cambiarlo. -->
+<script src="js/bundle.min.js"></script>
+<script src="js/35-hero-shader.js" defer></script>
+<!-- Il planner 3D usa Three.js quando disponibile online. -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFExporter.js"></script>
+<a class="wa-fab" href="https://wa.me/393279813640?text=Buongiorno%2C%20vorrei%20informazioni%20sui%20vostri%20arredamenti" target="_blank" rel="noopener" aria-label="Scrivici su WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 01-3.300-2.900c-.2-.4.2-.4.7-1.300.1-.1 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.200c0 1.300.9 2.500 1 2.700.1.200 1.800 2.800 4.400 3.900 1.600.7 2.300.8 3.100.6.500-.1 1.500-.6 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span></a>
+<script src="casa/shell.js"></script>
+<script src="casa/materials.js"></script>
+<script src="casa/shapes.js"></script>
+<script src="casa/night.js"></script>
+<script src="casa/config.js"></script>
+<script src="casa/casa.js"></script>
+<script src="casa/update.js"></script>
+<script>if ('serviceWorker' in navigator && !window.MjAndroid) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
