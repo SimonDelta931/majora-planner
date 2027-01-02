@@ -33,7 +33,8 @@ Regole per la base:
 - Se a un modello serve una forma che la base non ha (penisola, letto estraibile, braccioli tondi), si aggiunge un pezzo o una voce di scheda, non si copia il divano.
 - Dopo una modifica alla struttura, controllare che il Malika esca identico (`foto.py divano-fronte divano-lato` prima e dopo).
 - Prova di adattamento: `python3 modelli-lavoro/foto.py prova-3posti prova-poltrona`.
-- Restano da generalizzare le quote verticali di schienale posteriore, zoccolo e lingua del bracciolo: oggi sono quelle del Malika.
+- Le quote verticali (zoccolo, retro, lingua, targhetta) seguono `piedi.alto`, `seduta.da`, `bracciolo.alto` e `schienale.centro`.
+- Ancora da aggiungere alla base: penisola, braccioli tondi o a blocco, piedi tondi o metallici.
 - Letto e armadio non sono ancora schede di una base: usano già gli stessi attrezzi e le stesse trame.
 
 ## Procedura per un mobile nuovo

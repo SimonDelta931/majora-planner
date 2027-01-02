@@ -187,19 +187,22 @@
         stoffa: mottled(key, S.colore, trama), filo: mottled(key + 'filo' + cuci, cuci, { ...trama, k: .3, rough: .9, calm: .5 }),
         buio: mottled(key + 'buio' + buio, buio, { grain: trama.grain }), piede: mat('piede' + S.colorePiedi, S.colorePiedi, 'wood'),
         arm: S.bracciolo.largo, inner: W - S.bracciolo.largo * 2,
+        y0: S.piedi.alto - .2, // sotto del mobile
+        cimaFianco: S.piedi.alto - .2 + S.bracciolo.alto,
       };
       basamento(g, C);
       sedute(g, C);
       schienali(g, C);
       [-1, 1].forEach((s) => { bracciolo(g, C, s); piedi(g, C, s); });
-      if (S.etichetta) solid(g, new T.BoxGeometry(.3, 5.5, 2), mat('targhetta', '#8f9092', 'wood'), -W / 2 + 1, 63, -D / 2 + 10);
+      if (S.etichetta) solid(g, new T.BoxGeometry(.3, 5.5, 2), mat('targhetta', '#8f9092', 'wood'), -W / 2 + 1, C.cimaFianco + 7.6, -D / 2 + 10);
       contactShadow(g, W, D);
     };
   }
 
-  function basamento(g, { W, D, inner, stoffa }) { // zoccolo davanti e telaio dietro
-    soft(g, inner + 4, 17, D - 3, stoffa, 0, 13.9, -.2, { r: 2.6, wr: .08, ao: .32 });
-    soft(g, W - 22, 69, 13, stoffa, 0, 40, -D / 2 + 7, { r: 5.5, ao: .3, wr: .14 });
+  function basamento(g, { W, D, inner, stoffa, y0, S }) { // zoccolo davanti e telaio dietro
+    const h = S.seduta.da + .05 - y0, cima = S.schienale.centro + 8.5;
+    soft(g, inner + 4, h, D - 3, stoffa, 0, y0 + h / 2, -.2, { r: 2.6, wr: .08, ao: .32 });
+    soft(g, W - 22, cima - y0 - .1, 13, stoffa, 0, (cima + y0 + .1) / 2, -D / 2 + 7, { r: 5.5, ao: .3, wr: .14 });
   }
 
   function sedute(g, { D, front, inner, stoffa, filo, S }) {
@@ -248,10 +251,10 @@
 
   // s = -1 sinistro, 1 destro
   function bracciolo(g, C, s) {
-    const { W, D, front, arm, stoffa, filo, buio, S } = C, B = S.bracciolo, c = B.cuscino;
+    const { W, D, front, arm, stoffa, filo, buio, y0, cimaFianco, S } = C, B = S.bracciolo, c = B.cuscino;
     // fianco: pannello piatto, spigolo verso la seduta molto arrotondato, si stringe in basso
     const ax = s * (W / 2 - arm / 2), ah = B.alto, sideD = D - 2, hx = arm / 2, hy = ah / 2;
-    const side = soft(g, arm, ah, sideD, stoffa, ax, 5.4 + hy, -.4, { r: 3.2, res: 1.2, max: 90, puff: [.5, 0, .35], wr: .07, ao: .34,
+    const side = soft(g, arm, ah, sideD, stoffa, ax, y0 + hy, -.4, { r: 3.2, res: 1.2, max: 90, puff: [.5, 0, .35], wr: .07, ao: .34,
       shape: (v) => {
         const inn = clamp((-s * v.x - (hx - B.curva - 4)) / (B.curva + 4), 0, 1), nose = clamp((v.z - (sideD / 2 - 13)) / 13, 0, 1);
         const drop = B.curva * (1 - Math.sqrt(1 - inn * inn * .96)) + 6 * nose * nose;
@@ -263,23 +266,26 @@
       [-s * (hx - 1.2), 2, sideD / 2], [-s * (hx - 1.2), -hy + 19, sideD / 2]], .42, buio);
     tube(side, line([s * (hx - 1), hy, sideD / 2 - 3], [s * (hx - 1), -hy + 2, sideD / 2 - 3]), .18, filo);
     // il fianco in fondo sale a reggere lo schienale
-    soft(g, 11, 31, 28, stoffa, s * (W / 2 - 5.8), 60, -D / 2 + 15, { r: 4.2, puff: [.4, 0, .3], wr: .12, ao: .06,
+    soft(g, 11, 31, 28, stoffa, s * (W / 2 - 5.8), cimaFianco + 4.6, -D / 2 + 15, { r: 4.2, puff: [.4, 0, .3], wr: .12, ao: .06,
       shape: (v) => { const t = clamp((v.y + 10) / 27, 0, 1); if (v.z > -4) v.z -= (v.z + 4) * .72 * t; return 0; } });
     if (!c) return;
     // cuscino del bracciolo: lungo, appoggiato sul fianco, davanti scende
-    const pw = c.largo, pd = D - 20, k = c.gonfio, top = 5.4 + ah; // quota del piano del fianco
+    const pw = c.largo, pd = D - 20, k = c.gonfio, padX = s * (W / 2 - pw / 2 + .6);
     const pf = [[-12, 20, 10, 33, .8, 1.1], [-4, 17, 13, 24, .7, .8], [2, 30, 15, 36, .6, .7], [-10, -14, 6, -4, .9, .6]];
-    const pad = soft(g, pw, c.alto, pd, stoffa, s * (W / 2 - pw / 2 + .6), top + 4.1, front + .6 - pd / 2, { r: 7.3, res: .9, max: 100, puff: [1.6 * k, 2.5 * k, 2 * k], wr: .34, ao: .26,
+    const pad = soft(g, pw, c.alto, pd, stoffa, padX, cimaFianco + 4.1, front + .6 - pd / 2, { r: 7.3, res: .9, max: 100, puff: [1.6 * k, 2.5 * k, 2 * k], wr: .34, ao: .26,
       shape: (v, norm) => {
         const inn = clamp((-s * v.x - (pw / 2 - 19)) / 19, 0, 1), nose = clamp((v.z - (pd / 2 - 17)) / 17, 0, 1);
         if (v.y > -2) v.y -= 9.5 * (1 - Math.sqrt(1 - inn * inn * .94)) * (v.y + 2) / 9;
         v.y -= 5.5 * nose * nose + 6 * inn * inn * nose;
+        const sopra = clamp((-s * (padX + v.x - ax) - (hx - B.curva - 4)) / (B.curva + 4), 0, 1); // quanto il fianco è sceso sotto questo punto
+        if (v.y < 0) v.y -= B.curva * (1 - Math.sqrt(1 - sopra * sopra * .96)) * clamp(-v.y / 4, 0, 1);
         const f = creases(pf, s * v.x, v.z); v.addScaledVector(norm, f); return -.07 * Math.min(0, f);
       } });
     tube(pad, [[s * (pw / 2 - 3), -5, pd / 2], [0, -5, pd / 2], [-s * (pw / 2 - 5), -4, pd / 2]], .22, filo);
     if (!c.lingua) return;
     // lingua del cuscino che scende tra fianco e seduta
-    soft(g, 7.4, 35, 10, stoffa, s * (W / 2 - arm - 2.9), 39.5, front - 5, { r: 3.4, res: .9, wr: .2, ao: .18,
+    const lingua = cimaFianco + 1.6 - (S.seduta.da - .35);
+    soft(g, 7.4, lingua, 10, stoffa, s * (W / 2 - arm - 2.9), S.seduta.da - .35 + lingua / 2, front - 5, { r: 3.4, res: .9, wr: .2, ao: .18,
       shape: (v, norm) => {
         const t = clamp((v.y - 4) / 13.5, 0, 1); v.x += s * 5 * t * t; v.z -= 1.5 * t * t;
         const f = creases([[-4, 10, 4, 5, .8, .8], [-4, 5, 3, 2, .6, .5]], v.x, v.y); if (norm.z > .4) v.z += f; return -.08 * Math.min(0, f);

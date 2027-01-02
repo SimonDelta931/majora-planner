@@ -20,6 +20,7 @@ VISTE = {
     # prove della base divano: stessa costruzione, schede diverse (non sono mobili del catalogo)
     'prova-3posti': dict(id='rel-malika', larghezza=250, scheda={'posti': 3, 'rivestimento': 'velluto', 'colore': '#8a9a8e'}, camera=(-.55, .34, 1.1, .36), fov=24, foto=None, modello=None),
     'prova-poltrona': dict(id='rel-malika', larghezza=110, scheda={'posti': 1, 'rivestimento': 'tela', 'colore': '#b9a48c'}, camera=(-.75, .45, 1.15, .36), fov=24, foto=None, modello=None),
+    'prova-basso': dict(id='rel-malika', larghezza=200, scheda={'bracciolo': {'alto': 40}, 'piedi': {'alto': 12}, 'schienale': {'centro': 62, 'alto': 44}, 'colore': '#6f7d8c'}, camera=(-.75, .42, 1.1, .36), fov=24, foto=None, modello=None),
     'letto': dict(id='cam-jupiter-letto', camera=(-.74, .36, 1.05, .36), fov=34, foto=None, modello=None),
     'armadio': dict(id='cam-jupiter-armadio', camera=(.5, .66, 1.42, .46), fov=34, foto=None, modello=None),
 }
