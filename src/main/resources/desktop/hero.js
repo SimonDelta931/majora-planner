@@ -75,7 +75,7 @@
     };
   }
   function soft(group, w, h, d, material, x, y, z, o = {}) {
-    const seg = (a) => clamp(Math.round(a / (o.res || 1.8)), 6, 72);
+    const seg = (a) => clamp(Math.round(a / (o.res || 1.8)), 6, o.max || 72);
     const geo = new T.BoxGeometry(w, h, d, seg(w), seg(h), seg(d)), p = geo.attributes.position, uv = geo.attributes.uv, f = shaper(w, h, d, o);
     const col = new Float32Array(p.count * 3), nrm = geo.attributes.normal, tile = material.userData.tile || 30;
     for (let i = 0; i < p.count; i++) {
@@ -138,53 +138,91 @@
   }
   const ridge = (d, w) => Math.exp(-((d / w) ** 2));
 
+  // grinze vere: solchi lungo un tratto, con il labbro di stoffa accanto. [x1,y1,x2,y2,larghezza,profondità]
+  function creases(list, x, y) {
+    let h = 0;
+    for (const [x1, y1, x2, y2, w, k] of list) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), t = ((x - x1) * dx + (y - y1) * dy) / (len * len);
+      if (t <= 0 || t >= 1) continue;
+      const bend = 1.1 * Math.sin(t * 5 + x1), d = ((x - x1) * dy - (y - y1) * dx) / len + bend * Math.sin(Math.PI * t), taper = Math.pow(Math.sin(Math.PI * t), .7);
+      h += taper * k * (-ridge(d, w) + .55 * ridge(d - 2 * w, 1.4 * w));
+    }
+    return h;
+  }
+
   MODELS['rel-malika'] = (g, W, D) => {
-    const skin = mottled('malika', '#cbc4b9', { grain: true, k: .22, rough: .82 }), seam = mottled('malikaS', '#b9b2a7', { grain: true }), foot = mat('piede', '#2a1b16', 'wood');
-    const arm = 28, inner = W - arm * 2, front = D / 2;
-    soft(g, inner + 6, 18.5, D - 3, skin, 0, 14.75, 0, { r: 3.5, wr: .14, ao: .3 });
-    soft(g, W - 10, 62, 15, skin, 0, 37, -D / 2 + 8, { r: 6.5, ao: .3, wr: .2 });
+    const skin = mottled('malika', '#ded4ce', { grain: true, k: .2, rough: .8, calm: .6 }), seam = mottled('malikaS', '#c8beb8', { grain: true, calm: .5 }),
+      shade = mottled('malikaD', '#91857e', { grain: true }), foot = mat('piede', '#2a1b16', 'wood');
+    const arm = 28, inner = W - arm * 2, front = D / 2, fine = { res: .75, max: 140 };
+    // zoccolo e schienale di fondo
+    soft(g, inner + 4, 17, D - 3, skin, 0, 13.9, -.2, { r: 2.6, wr: .08, ao: .32 });
+    soft(g, W - 22, 69, 13, skin, 0, 40, -D / 2 + 7, { r: 5.5, ao: .3, wr: .14 });
     [-1, 1].forEach((s) => {
       // seduta
-      const sw = inner / 2 - .5, sd = D - 30;
-      const seat = soft(g, sw, 22, sd, skin, s * inner / 4, 33.5, front - sd / 2 - 1.5, { r: 7.5, puff: [.5, 2.4, 2], wr: .28, ao: .3,
+      const sw = inner / 2 - 5.4, sd = D - 29;
+      const seat = soft(g, sw, 23.5, sd, skin, s * (sw / 2 + .25), 34.1, front - sd / 2 - .6, { r: 5.2, res: 1, max: 100, puff: [.3, 2, 1.1], wr: .2, ao: .26,
         shape: (v, n) => {
-          let sh = 0;
-          if (n.y > .5) v.y -= 1.5 * ridge(v.x, 22) * ridge(v.z + 3, 18);
-          if (n.z > .6) { // pieghe morbide sul frontale
-            const k = .55 * Math.sin(v.x * .55 + 3 * noise(v.x / 17, v.y / 9, s)) * ridge(v.x - s * 6, 16) * clamp((v.y + 4) / 10, 0, 1); v.z += k; sh -= k * .05; }
-          return sh;
+          if (n.y > .5) v.y -= 1.3 * ridge(v.x, 20) * ridge(v.z + 4, 17);
+          if (n.z < .5) return 0;
+          const c = creases([[s * 20, 11, s * 9, -8, .8, .6], [s * 27, 10, s * 22, -4, .7, .45], [-s * 24, -10, -s * 8, -7, .8, .35]], v.x, v.y);
+          v.z += c; return -.06 * Math.min(0, c);
         } });
-      tube(seat, ring(sw, 22, sd, 7.5, 2), .28, seam, true);
-      // schienale unico con la piega a metà
-      const bw = (W - 4) / 2, bh = 55, crease = (x) => -3.5 + 1.5 * noise(x / 15, s * 3, 1) - 1.6 * (x / (bw / 2)) ** 2;
-      const back = soft(g, bw - .4, bh, 23, skin, s * bw / 2, 67, -D / 2 + 25, { r: 10.5, res: 1.35, puff: [1.4, 2.2, 4.5], wr: .3, rx: -.14, ao: .26,
+      tube(seat, ring(sw, 23.5, sd, 5.2, 2), .2, seam, true);
+      // schienale: poggiatesta largo che passa sopra il bracciolo, reni più stretti, piega in mezzo
+      const bw = 92.5, bh = 49, hw = bw / 2, crease = (x) => -3 + 1.2 * noise(x / 17, s * 3, 1) - 2.2 * (x / hw) ** 2;
+      // grinze: accanto alla fessura centrale, sopra il bracciolo, arricciature in basso (x positivo = verso l'esterno)
+      const folds = [[3 - hw, -4, 20 - hw, 7, .9, 1.5], [2 - hw, -8, 14 - hw, -2, .7, .9], [9 - hw, 3, 16 - hw, 15, .8, .7],
+        [hw - 24, 9, hw - 7, -3, 1, 1.5], [hw - 15, 14, hw - 3, 7, .8, .9], [hw - 30, -2, hw - 15, -8, .7, .8],
+        [-9, -26, -6, -13, .9, 1.1], [-3, -27, -2, -15, .8, .9], [4, -26, 2, -16, .8, .8], [-15, -25, -11, -16, .8, .7], [12, -6, 24, 4, .8, .5]];
+      const back = soft(g, bw - .5, bh, 22, skin, s * hw, 66, -D / 2 + 25, { ...fine, r: 8, puff: [1.1, 1.3, 3], wr: .22, rx: -.13, ao: .22,
         shape: (v, n) => {
-          const edge = s * v.x / (bw / 2), up = clamp((v.y - 8) / 16, 0, 1);
-          if (edge > .6) v.x += s * 2.2 * up * clamp((edge - .6) / .4, 0, 1); // angolo esterno che sporge
+          const out = s * v.x, edge = out / hw, up = clamp((v.y - 10) / 14, 0, 1), low = clamp((crease(v.x) - v.y) / 7, 0, 1);
+          if (edge > .68) { v.x += s * 1.8 * up * clamp((edge - .68) / .32, 0, 1); v.y += 1.6 * up * ridge(out - (hw - 5), 7); }
+          v.x += s * 4.5 * clamp((edge - .35) / .65, 0, 1) * (1 - low);
+          if (edge > .45) v.x -= s * 9 * low * clamp((edge - .45) / .55, 0, 1);
+          if (v.y > 0) v.y -= 2.4 * ridge(out + hw, 9) * up; // avvallamento vicino alla fessura
           if (n.z < .25) return 0;
-          const d = v.y - crease(v.x), k = ridge(d, 2.1), nearEnd = ridge(Math.abs(v.x) - bw * .42, 9);
-          v.z += 2.6 * ridge(d - 11, 8) + 1.7 * ridge(d + 10, 6.5) - 3.6 * k;
-          const pleat = .75 * Math.sin((v.x * .9 + v.y * 1.5 * Math.sign(v.x)) + 4 * noise(v.x / 9, v.y / 9, 5)) * nearEnd * ridge(d, 9);
-          v.z += pleat; return .2 * k - .05 * pleat;
+          const d = v.y - crease(v.x), fade = clamp((hw - Math.abs(v.x)) / 9, 0, 1), k = ridge(d, 1.7) * fade, c = creases(folds, out, v.y) * fade * .68;
+          v.z += 1.4 * ridge(d - 10, 8) + .8 * ridge(d + 10, 7) - 2.3 * k + c;
+          return .22 * k - .07 * Math.min(0, c);
         } });
-      tube(back, line([-bw / 2 + 7, bh / 2, 1], [bw / 2 - 7, bh / 2, 1]), .3, seam);
-      // fianco del bracciolo
-      const ax = s * (W / 2 - arm / 2);
-      const side = soft(g, arm - 1, 51, D - 2, skin, ax, 31, -.5, { r: 9.5, puff: [1.3, 0, .8], wr: .18, ao: .3,
-        shape: (v) => { const top = clamp((v.y - 8) / 17, 0, 1); v.x += s * 1.4 * Math.sin(top * Math.PI) ; if (v.x * s < 0) v.x += s * 2.5 * top; return 0; } });
-      tube(side, [[-arm / 2 + 3, -25], [-arm / 2 + 3, -2], [-arm / 2 + 5, 11], [-arm / 2 + 11, 19.5], [1, 22], [arm / 2 - 6, 18], [arm / 2 - 2.5, 7]]
-        .map(([x, y]) => [s * x, y, (D - 2) / 2]), .3, seam);
-      // imbottitura del bracciolo: avvolge l'alto, scende davanti e verso la seduta
-      const pw = arm + 3, pd = D - 14;
-      soft(g, pw, 14.5, pd, skin, ax - s * 2, 60, .5, { r: 8.2, res: 1.35, puff: [1.4, 2.2, 1.6], wr: .34, ao: .3,
+      tube(back, line([-hw + 6, bh / 2, 2], [hw - 6, bh / 2, 2]), .24, seam);
+      tube(back, line([s * (hw - 19), bh / 2, 11], [s * (hw - 20), 2, 11]), .16, seam);
+      // fianco: pannello piatto, spigolo verso la seduta molto arrotondato; in fondo sale a reggere lo schienale
+      const ax = s * (W / 2 - arm / 2), ah = 50, sideD = D - 2, hx = arm / 2, hy = ah / 2;
+      const side = soft(g, arm, ah, sideD, skin, ax, 5.4 + hy, -.4, { r: 3.2, res: 1.2, max: 90, puff: [.5, 0, .35], wr: .07, ao: .34,
+        shape: (v) => {
+          const inn = clamp((-s * v.x - (hx - 17)) / 17, 0, 1), nose = clamp((v.z - (sideD / 2 - 13)) / 13, 0, 1);
+          const drop = 13 * (1 - Math.sqrt(1 - inn * inn * .96)) + 6 * nose * nose;
+          v.x -= s * 4.6 * clamp(s * v.x / (hx * .9), 0, 1) * Math.pow(clamp((hy * .45 - v.y) / (hy * 1.45), 0, 1), 2);
+          if (v.y > -hy * .3) v.y -= drop * (v.y + hy * .3) / (hy * 1.3);
+          return 0;
+        } });
+      tube(side, [[s * (hx - 5), hy, sideD / 2], [s * 4, hy, sideD / 2], [-s * 3, hy, sideD / 2], [-s * 9, hy, sideD / 2], [-s * (hx - 1.2), hy - 3, sideD / 2],
+        [-s * (hx - 1.2), 2, sideD / 2], [-s * (hx - 1.2), -hy + 19, sideD / 2]], .42, shade);
+      tube(side, line([s * (hx - 1), hy, sideD / 2 - 3], [s * (hx - 1), -hy + 2, sideD / 2 - 3]), .18, seam);
+      soft(g, 11, 31, 28, skin, s * (W / 2 - 5.8), 60, -D / 2 + 15, { r: 4.2, puff: [.4, 0, .3], wr: .12, ao: .06,
+        shape: (v) => { const t = clamp((v.y + 10) / 27, 0, 1); if (v.z > -4) v.z -= (v.z + 4) * .72 * t; return 0; } });
+      // cuscinetto del bracciolo: lungo, appoggiato sul fianco, davanti scende
+      const pw = 38, pd = D - 20, pf = [[-12, 20, 10, 33, .8, 1.1], [-4, 17, 13, 24, .7, .8], [2, 30, 15, 36, .6, .7], [-10, -14, 6, -4, .9, .6]];
+      const pad = soft(g, pw, 14, pd, skin, s * (W / 2 - pw / 2 + .6), 59.5, front + .6 - pd / 2, { r: 6.6, res: .9, max: 100, puff: [1, 1.5, 1.2], wr: .24, ao: .26,
         shape: (v, n) => {
-          const inside = clamp((-s * v.x + 2) / (pw / 2), 0, 1), nose = clamp((v.z - (pd / 2 - 26)) / 26, 0, 1);
-          v.y -= 14 * nose * nose + 11 * inside * inside * clamp((-v.y + 5) / 12, 0, 1);
-          const fold = Math.sin(v.z * .75 - v.y * .5 + 5 * noise(v.z / 8, v.x / 8, s * 2)) * ridge(v.z - (pd / 2 - 14), 11) * clamp(.3 + inside, 0, 1);
-          v.addScaledVector(n, .8 * fold); return .06 * Math.max(0, -fold);
+          const inn = clamp((-s * v.x - (pw / 2 - 19)) / 19, 0, 1), nose = clamp((v.z - (pd / 2 - 17)) / 17, 0, 1);
+          if (v.y > -2) v.y -= 9.5 * (1 - Math.sqrt(1 - inn * inn * .94)) * (v.y + 2) / 9;
+          v.y -= 5.5 * nose * nose + 6 * inn * inn * nose;
+          const c = creases(pf, s * v.x, v.z); v.addScaledVector(n, c); return -.07 * Math.min(0, c);
         } });
-      [front - 8.5, -D / 2 + 9].forEach((z) => solid(g, new T.BoxGeometry(16, 5.6, 9), foot, ax + s * 2, 2.8, z));
+      tube(pad, [[s * (pw / 2 - 3), -5, pd / 2], [0, -5, pd / 2], [-s * (pw / 2 - 5), -4, pd / 2]], .22, seam);
+      // lingua del cuscinetto che scende tra fianco e seduta
+      soft(g, 7.4, 35, 10, skin, s * (W / 2 - arm - 2.9), 39.5, front - 5, { r: 3.4, res: .9, wr: .2, ao: .18,
+        shape: (v, n) => {
+          const t = clamp((v.y - 4) / 13.5, 0, 1); v.x += s * 5 * t * t; v.z -= 1.5 * t * t;
+          const c = creases([[-4, 10, 4, 5, .8, .8], [-4, 5, 3, 2, .6, .5]], v.x, v.y); if (n.z > .4) v.z += c; return -.08 * Math.min(0, c);
+        } });
+      [front - 8.5, -D / 2 + 9].forEach((z) => solid(g, new T.BoxGeometry(16, 5.6, 9), foot, s * (W / 2 - 14), 2.8, z));
     });
+    // etichetta sul fianco, in alto dietro (si vede nella foto)
+    solid(g, new T.BoxGeometry(.3, 5.5, 2), mat('targhetta', '#8f9092', 'wood'), -W / 2 + 1, 63, -D / 2 + 10);
     contactShadow(g, W, D);
   };
 
