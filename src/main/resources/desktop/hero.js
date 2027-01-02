@@ -177,13 +177,13 @@
       const back = soft(g, bw - .5, bh, 22, skin, s * hw, 66, -D / 2 + 25, { ...fine, r: 8, puff: [1.1, 1.3, 3], wr: .22, rx: -.13, ao: .22,
         shape: (v, n) => {
           const out = s * v.x, edge = out / hw, up = clamp((v.y - 10) / 14, 0, 1), low = clamp((crease(v.x) - v.y) / 7, 0, 1);
-          if (edge > .68) { v.x += s * 1.8 * up * clamp((edge - .68) / .32, 0, 1); v.y += 1.6 * up * ridge(out - (hw - 5), 7); }
-          v.x += s * 4.5 * clamp((edge - .35) / .65, 0, 1) * (1 - low);
+          if (edge > .68) { v.x += s * 2.4 * up * clamp((edge - .68) / .32, 0, 1); v.y += 3.2 * up * ridge(out - (hw - 3), 5.5) - 1.1 * up * ridge(out - (hw - 16), 7); }
+          v.x += s * 6.5 * clamp((edge - .35) / .65, 0, 1) * (1 - low) * (.55 + .45 * up);
           if (edge > .45) v.x -= s * 9 * low * clamp((edge - .45) / .55, 0, 1);
           if (v.y > 0) v.y -= 2.4 * ridge(out + hw, 9) * up; // avvallamento vicino alla fessura
           if (n.z < .25) return 0;
-          const d = v.y - crease(v.x), fade = clamp((hw - Math.abs(v.x)) / 9, 0, 1), k = ridge(d, 1.7) * fade, c = creases(folds, out, v.y) * fade * .68;
-          v.z += 1.4 * ridge(d - 10, 8) + .8 * ridge(d + 10, 7) - 2.3 * k + c;
+          const d = v.y - crease(v.x), fade = clamp((hw - Math.abs(v.x)) / 9, 0, 1), k = ridge(d, 1.7) * fade, c = creases(folds, out, v.y) * fade * .52;
+          v.z += .7 * ridge(d - 10, 9) + .45 * ridge(d + 10, 8) - 2 * k + c;
           return .22 * k - .07 * Math.min(0, c);
         } });
       tube(back, line([-hw + 6, bh / 2, 2], [hw - 6, bh / 2, 2]), .24, seam);
@@ -205,7 +205,7 @@
         shape: (v) => { const t = clamp((v.y + 10) / 27, 0, 1); if (v.z > -4) v.z -= (v.z + 4) * .72 * t; return 0; } });
       // cuscinetto del bracciolo: lungo, appoggiato sul fianco, davanti scende
       const pw = 38, pd = D - 20, pf = [[-12, 20, 10, 33, .8, 1.1], [-4, 17, 13, 24, .7, .8], [2, 30, 15, 36, .6, .7], [-10, -14, 6, -4, .9, .6]];
-      const pad = soft(g, pw, 14, pd, skin, s * (W / 2 - pw / 2 + .6), 59.5, front + .6 - pd / 2, { r: 6.6, res: .9, max: 100, puff: [1, 1.5, 1.2], wr: .24, ao: .26,
+      const pad = soft(g, pw, 15, pd, skin, s * (W / 2 - pw / 2 + .6), 59.5, front + .6 - pd / 2, { r: 7.3, res: .9, max: 100, puff: [1.6, 2.5, 2], wr: .34, ao: .26,
         shape: (v, n) => {
           const inn = clamp((-s * v.x - (pw / 2 - 19)) / 19, 0, 1), nose = clamp((v.z - (pd / 2 - 17)) / 17, 0, 1);
           if (v.y > -2) v.y -= 9.5 * (1 - Math.sqrt(1 - inn * inn * .94)) * (v.y + 2) / 9;
