@@ -17,12 +17,15 @@ ROOT = Path(__file__).resolve().parent.parent
 VISTE = {
     'divano-fronte': dict(id='rel-malika', camera=(.04, .12, 1.4, .44), fov=20, foto=('023.webp', (975, 105, 1800, 515)), modello=(288, 182, 852, 468)),
     'divano-lato': dict(id='rel-malika', camera=(-1.35, .3, .72, .40), fov=24, foto=('023.webp', (110, 100, 880, 650)), modello=(298, 182, 725, 472)),
+    # prove della base divano: stessa costruzione, schede diverse (non sono mobili del catalogo)
+    'prova-3posti': dict(id='rel-malika', larghezza=250, scheda={'posti': 3, 'rivestimento': 'velluto', 'colore': '#8a9a8e'}, camera=(-.55, .34, 1.1, .36), fov=24, foto=None, modello=None),
+    'prova-poltrona': dict(id='rel-malika', larghezza=110, scheda={'posti': 1, 'rivestimento': 'tela', 'colore': '#b9a48c'}, camera=(-.75, .45, 1.15, .36), fov=24, foto=None, modello=None),
     'letto': dict(id='cam-jupiter-letto', camera=(-.74, .36, 1.05, .36), fov=34, foto=None, modello=None),
     'armadio': dict(id='cam-jupiter-armadio', camera=(.5, .66, 1.42, .46), fov=34, foto=None, modello=None),
 }
 
-METTI = """(id) => { state.wallH = 270; state.items = []; state.markers = []; addItem(catalog.find(x => x.id === id));
-  const it = state.items[0]; it.x = +roomWInput.value / 2; it.y = +roomDInput.value / 2; it.rot = 0; state.selected = null; build3DScene(); }"""
+METTI = """([id, w, scheda]) => { state.wallH = 270; state.items = []; state.markers = []; addItem(catalog.find(x => x.id === id));
+  const it = state.items[0]; if (w) it.w = w; if (scheda) mjBase.MODELS[id] = mjBase.divano(scheda); it.x = +roomWInput.value / 2; it.y = +roomDInput.value / 2; it.rot = 0; state.selected = null; build3DScene(); }"""
 INQUADRA = """([a, e, c, t, fov]) => { const it = state.items[0]; wake3D(2000); const h = it.h || furnitureHeight(it.name), r = Math.max(it.w, it.d, h);
   three.camera.fov = fov; three.camera.updateProjectionMatrix(); const m = Math.tan(17 * Math.PI / 180) / Math.tan(fov / 2 * Math.PI / 180);
   three.controls.target.set(it.x, h * t, it.y); three.camera.position.set(it.x + r * a * m * 1.35, h * t + r * e * m * .75, it.y + r * c * m * 1.35); three.controls.update(); }"""
@@ -68,9 +71,10 @@ def main():
             g.evaluate((ROOT / 'src/main/resources/desktop/hero.js').read_text())
             g.evaluate("document.querySelector('#view3d').click()")
             g.wait_for_timeout(2500)
-            for nome in a.viste or VISTE:
+            for nome in a.viste or [n for n in VISTE if not n.startswith('prova-')]:
+                g.evaluate('() => { mjBase.MODELS["rel-malika"] = mjBase.divano(); }')
                 v = VISTE[nome]
-                g.evaluate(METTI, v['id'])
+                g.evaluate(METTI, [v['id'], v.get('larghezza'), v.get('scheda')])
                 g.wait_for_timeout(1500)
                 g.evaluate(INQUADRA, [*v['camera'], v['fov']])
                 g.wait_for_timeout(2500)

@@ -11,12 +11,37 @@ Stato: **prova** nel ramo `prova-modelli`. `hero.js` non è collegato all'app: p
 - Si lavora sui modelli quando lo chiede lui.
 - Prima i tre pezzi pilota (divano Malika, letto e armadio Jupiter), poi tutto il catalogo, a gruppi.
 
+## Il divano è la base
+Non si modella ogni mobile da zero: il divano è costruito a pezzi (`basamento`, `sedute`, `schienali`, `bracciolo`, `piedi`) e ogni modello scrive solo la **scheda** di ciò che cambia rispetto a `DIVANO`. Il Malika è la scheda di partenza.
+
+```js
+MODELS['id-catalogo'] = divano({ posti: 3, rivestimento: 'velluto', colore: '#8a9a8e',
+  bracciolo: { largo: 22, cuscino: null }, schienale: { piega: null, punte: 0 } });
+```
+
+| Voce | Cosa cambia |
+|---|---|
+| `rivestimento`, `colore` | trama (`TRAME`: nabuk, velluto, tela, cotone, lana) e tinta; cuciture e ombre si ricavano dal colore |
+| `posti` | 1 poltrona, 2, 3: sedute e schienali si ridividono sulla larghezza di catalogo |
+| `bracciolo` | larghezza, altezza, curva, svasatura; cuscino (o `null`), lingua davanti |
+| `seduta` | quota, spessore, bombatura |
+| `schienale` | altezza, inclinazione, piega (o `null`), punte, allargamento, grinze |
+| `piedi`, `etichetta` | misure dei piedi, targhetta sì/no |
+
+Regole per la base:
+- Ogni miglioria di forma o di trama si fa **nel pezzo della base**, così la ereditano tutti i modelli.
+- Se a un modello serve una forma che la base non ha (penisola, letto estraibile, braccioli tondi), si aggiunge un pezzo o una voce di scheda, non si copia il divano.
+- Dopo una modifica alla struttura, controllare che il Malika esca identico (`foto.py divano-fronte divano-lato` prima e dopo).
+- Prova di adattamento: `python3 modelli-lavoro/foto.py prova-3posti prova-poltrona`.
+- Restano da generalizzare le quote verticali di schienale posteriore, zoccolo e lingua del bracciolo: oggi sono quelle del Malika.
+- Letto e armadio non sono ancora schede di una base: usano già gli stessi attrezzi e le stesse trame.
+
 ## Procedura per un mobile nuovo
 1. Guardare **tutta** la foto a piena risoluzione: spesso lo stesso mobile compare da più angoli (il Malika si vede di fronte e di tre quarti).
 2. Ingrandire i particolari: cuciture, pieghe, fessure, piedi, etichette.
 3. Convertire i pixel in centimetri usando la larghezza di catalogo (Malika: 774 px = 210 cm). Controllare anche l'altezza di catalogo (Malika 90 cm).
 4. Scomporre in volumi veri (fianco, cuscinetto, seduta, schienale...), non in scatole arrotondate generiche.
-5. Scrivere `MODELS['id-catalogo']` in `src/main/resources/desktop/hero.js`.
+5. Se è un divano o una poltrona, scrivere la scheda: `MODELS['id-catalogo'] = divano({...})` in `src/main/resources/desktop/hero.js`.
 6. Aggiungere le viste in `modelli-lavoro/foto.py` e confrontare: `python3 modelli-lavoro/foto.py divano-fronte divano-lato`.
 7. Correggere una differenza alla volta e rifare il confronto.
 
